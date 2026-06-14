@@ -1,0 +1,26 @@
+@use 'sass:map';
+
+$breakpoints: (
+  'xs': 0,
+  'sm': 576px,
+  'md': 768px,
+  'lg': 992px,
+  'xl': 1200px,
+  'xxl': 1400px,
+);
+
+@mixin respond-above($bp) {
+  $min: map.get($breakpoints, $bp);
+  @if $min and $min > 0 {
+    @media (min-width: $min) { @content; }
+  } @else {
+    @content;
+  }
+}
+
+@mixin respond-below($bp) {
+  $max: map.get($breakpoints, $bp);
+  @if $max {
+    @media (max-width: ($max - 0.02px)) { @content; }
+  }
+}

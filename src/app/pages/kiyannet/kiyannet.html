@@ -1,0 +1,39 @@
+<div class="intelligence-terminal">
+  <app-command-bar
+    (searchChange)="onSearch($event)"
+    (filterChange)="onFilterChange($event)"
+    (refresh)="onRefresh()"
+    (fullPipeline)="onFullPipeline()"
+    (fitGraph)="onFitGraph()"
+  ></app-command-bar>
+
+  <div class="terminal-body">
+    <aside class="entity-sidebar">
+      <app-entity-list
+        [searchParams]="searchParams"
+        (entitySelected)="onEntitySelected($event)"
+      ></app-entity-list>
+    </aside>
+
+    <main class="graph-area">
+      <app-graph-canvas
+        [entities]="graphEntities"
+        [relationships]="graphRelationships"
+        [selectedEntityId]="selectedEntityId"
+        (entityClick)="onEntityClick($event)"
+        (entityHover)="onEntityHover($event)"
+        (entityDoubleClick)="onEntityDoubleClick($event)"
+      ></app-graph-canvas>
+    </main>
+
+    <aside class="detail-panel" *ngIf="selectedEntityId">
+      <app-entity-panel
+        [entityId]="selectedEntityId"
+      ></app-entity-panel>
+    </aside>
+  </div>
+
+  <app-time-scrubber
+    (dateRangeChange)="onDateRangeChange($event)"
+  ></app-time-scrubber>
+</div>

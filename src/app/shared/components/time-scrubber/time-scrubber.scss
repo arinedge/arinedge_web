@@ -1,0 +1,104 @@
+:host {
+  display: block;
+  background: transparent;
+}
+
+.time-scrubber {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+}
+
+.timeline-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ae-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+}
+
+.presets {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.preset-btn {
+  padding: 4px 12px;
+  background: #fff;
+  border: 1px solid var(--ae-border);
+  border-radius: 12px;
+  color: var(--ae-muted);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.preset-btn:hover {
+  background: #F8FAFC;
+  color: var(--ae-text);
+}
+
+.preset-btn.active {
+  background: var(--ae-blue);
+  border-color: var(--ae-blue);
+  color: #fff;
+}
+
+.date-inputs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.date-field {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.date-label {
+  font-size: 11px;
+  color: var(--ae-muted);
+}
+
+.date-input {
+  padding: 4px 8px;
+  background: #fff;
+  border: 1px solid var(--ae-border);
+  border-radius: 4px;
+  color: var(--ae-text);
+  font-size: 12px;
+  outline: none;
+  max-width: 140px;
+}
+
+.date-input:focus {
+  border-color: var(--ae-blue);
+}
+
+.date-input::-webkit-calendar-picker-indicator {
+  filter: invert(0.55);
+}
+
+.clear-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--ae-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.clear-btn:hover {
+  background: #F8FAFC;
+  color: var(--ae-text);
+}
+

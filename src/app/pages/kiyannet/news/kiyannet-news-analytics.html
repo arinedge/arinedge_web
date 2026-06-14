@@ -1,0 +1,190 @@
+<div class="container-fluid px-3 px-md-4 py-3">
+  <div class="page-header d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h5 class="title-lg mb-1">News Analytics</h5>
+      <p class="text-muted mb-0">AI-powered analysis and insights</p>
+    </div>
+    <a class="btn btn-outline-primary btn-sm" routerLink="/kiyannet-news">
+      <i class="fa fa-arrow-left me-1"></i>Back to News
+    </a>
+  </div>
+
+  @if (isLoading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="mt-2 text-muted">Loading analytics...</p>
+    </div>
+  } @else if (error()) {
+    <div class="card-coinbase elevated text-center py-5">
+      <i class="fa fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+      <h5>No Analytics Available</h5>
+      <p class="text-muted">{{ error() }}</p>
+    </div>
+  } @else {
+    @let raw = extraction()?.raw_llm_response;
+
+    @if (raw) {
+      @let entities = getEntities(raw);
+      @let relationships = getRelationships(raw);
+
+      @if (entities.length === 0 && relationships.length === 0) {
+        <div class="card-coinbase elevated text-center py-5">
+          <i class="fa fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+          <h5>No Entities Found</h5>
+          <p class="text-muted">The analysis did not extract any entities or relationships.</p>
+        </div>
+      }
+
+      <!-- Entities -->
+      @if (entities.length > 0) {
+        <div class="row g-4 mb-4">
+          @for (entity of entities; track entity; let i = $index) {
+            @let events = getEvents(entity);
+            <div class="col-md-6">
+              <div class="card-coinbase elevated h-100">
+                <div class="d-flex align-items-start justify-content-between mb-2">
+                  <div>
+                    <h6 class="title-md mb-1">{{ entity['entity_name'] }}</h6>
+                    <div class="d-flex gap-2">
+                      <span class="badge bg-primary">{{ entity['entity_type'] }}</span>
+                      @if (entity['sector']) {
+                        <span class="badge bg-secondary">{{ entity['sector'] }}</span>
+                      }
+                      @if (entity['is_primary']) {
+                        <span class="badge bg-warning text-dark">Primary</span>
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                @if (events.length > 0) {
+                  <hr class="my-2">
+                  <small class="text-muted fw-semibold text-uppercase">Events</small>
+                  @for (ev of events; track ev) {
+                    <div class="event-card mt-2 p-2 rounded border">
+                      <div class="d-flex align-items-center gap-2 mb-1">
+                        @let sentiment = (ev['sentiment'] || '').toLowerCase();
+                        <span class="badge rounded-pill"
+                          [class.bg-success]="sentiment === 'bullish' || sentiment === 'positive'"
+                          [class.bg-danger]="sentiment === 'bearish' || sentiment === 'negative'"
+                          [class.bg-secondary]="sentiment === 'neutral' || !sentiment">
+                          {{ ev['sentiment'] || 'N/A' }}
+                        </span>
+                        @if (ev['news_category']) {
+                          <span class="badge bg-info text-dark">{{ ev['news_category'] }}</span>
+                        }
+                        @if (ev['confidence_score']) {
+                          <small class="text-muted ms-auto">{{ (ev['confidence_score'] * 100).toFixed(0) }}% confidence</small>
+                        }
+                      </div>
+                      @if (ev['evidence_span']) {
+                        <small class="text-muted d-block mb-1">
+                          <i class="fa fa-quote-left me-1"></i>{{ ev['evidence_span'] }}
+                        </small>
+                      }
+                      @let datapoints = getDatapoints(ev);
+                      @if (datapoints.length > 0) {
+                        <div class="datapoints mt-1">
+                          @for (dp of datapoints; track dp) {
+                            <div class="datapoint-row small d-flex align-items-center gap-2 py-1">
+                              <span class="fw-medium">{{ dp['metric'] }}</span>
+                              @if (dp['value'] != null) {
+                                <span class="badge bg-light text-dark">{{ dp['value'] }}{{ dp['unit'] ? ' ' + dp['unit'] : '' }}</span>
+                              }
+                              @if (dp['direction'] === 'up') {
+                                <i class="fa fa-arrow-up text-success"></i>
+                              } @else if (dp['direction'] === 'down') {
+                                <i class="fa fa-arrow-down text-danger"></i>
+                              }
+                              @if (dp['timeframe']) {
+                                <small class="text-muted">{{ dp['timeframe'] }}</small>
+                              }
+                            </div>
+                          }
+                        </div>
+                      }
+                      @if (ev['importance_score']) {
+                        <small class="text-muted d-block mt-1">
+                          Importance: {{ ev['importance_score'] }}/5
+                        </small>
+                      }
+                    </div>
+                  }
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Relationships -->
+      @if (relationships.length > 0) {
+        <div class="card-coinbase elevated mb-4">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <i class="fa fa-sitemap text-primary"></i>
+            <h6 class="title-md mb-0">Relationships</h6>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            @for (rel of relationships; track rel) {
+              <div class="relationship-chip d-flex align-items-center gap-2 p-2 rounded border">
+                <span class="fw-medium">{{ rel['source_entity'] }}</span>
+                <span class="badge bg-light text-dark">{{ rel['relation'] }}</span>
+                <span class="fw-medium">{{ rel['target_entity'] }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Extraction metadata -->
+      @if (extraction()?.model || extraction()?.provider || extraction()?.total_tokens) {
+        <div class="card-coinbase elevated">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <i class="fa fa-info-circle text-primary"></i>
+            <h6 class="title-md mb-0">Extraction Info</h6>
+          </div>
+          <div class="d-flex flex-wrap gap-4">
+            @if (extraction()?.model) {
+              <div>
+                <small class="text-muted d-block">Model</small>
+                <span class="fw-medium">{{ extraction()?.model }}</span>
+              </div>
+            }
+            @if (extraction()?.provider) {
+              <div>
+                <small class="text-muted d-block">Provider</small>
+                <span class="fw-medium">{{ extraction()?.provider }}</span>
+              </div>
+            }
+            @if (extraction()?.total_tokens) {
+              <div>
+                <small class="text-muted d-block">Total Tokens</small>
+                <span class="fw-medium">{{ extraction()?.total_tokens }}</span>
+              </div>
+            }
+            @if (extraction()?.processing_time_ms) {
+              <div>
+                <small class="text-muted d-block">Processing Time</small>
+                <span class="fw-medium">{{ extraction()?.processing_time_ms }}ms</span>
+              </div>
+            }
+            @if (extraction()?.status) {
+              <div>
+                <small class="text-muted d-block">Status</small>
+                <span class="fw-medium">{{ extraction()?.status }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    } @else {
+      <div class="card-coinbase elevated text-center py-5">
+        <i class="fa fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+        <h5>No Analytics Data</h5>
+        <p class="text-muted">This article has not been analyzed yet.</p>
+      </div>
+    }
+  }
+</div>

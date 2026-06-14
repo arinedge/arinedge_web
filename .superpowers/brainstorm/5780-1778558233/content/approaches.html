@@ -1,0 +1,52 @@
+<h2>Approach for Responsive Refactoring</h2>
+<p class="subtitle">Three architectural approaches — which direction feels right?</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>SCSS + Design System</h3>
+      <p><strong>Convert to SCSS</strong> — full variable system, mixins, responsive utilities, component-scoped styles with global design tokens. The Angular-standard approach.</p>
+      <div class="pros-cons" style="margin-top: 0.5rem;">
+        <div class="pros"><h4>Pros</h4><ul><li>Angular-native tooling</li><li>Mixins for breakpoints</li><li>Better organization</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>Requires build config change</li><li>Learning curve for team</li></ul></div>
+      </div>
+    </div>
+  </div>
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Plain CSS + CSS Custom Properties</h3>
+      <p><strong>Keep plain CSS</strong> but reorganize into a modular system with CSS variables, clamp(), responsive containers, and utility classes. No preprocessor needed.</p>
+      <div class="pros-cons" style="margin-top: 0.5rem;">
+        <div class="pros"><h4>Pros</h4><ul><li>Zero build changes</li><li>Lower complexity</li><li>Native browser support</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>No mixins/nesting</li><li>More repetitive media queries</li></ul></div>
+      </div>
+    </div>
+  </div>
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Hybrid: Bootstrap + Custom Utilities</h3>
+      <p><strong>Leverage Bootstrap 5's existing system</strong> while layering custom responsive utilities on top. Maximize reuse of Bootstrap's grid, spacing, and display utilities. Minimal custom CSS.</p>
+      <div class="pros-cons" style="margin-top: 0.5rem;">
+        <div class="pros"><h4>Pros</h4><ul><li>Minimal new CSS</li><li>Battle-tested grid</li><li>Familiar to team</li></ul></div>
+        <div class="cons"><h4>Cons</h4><ul><li>Bootstrap dependency</li><li>Less control over premium look</li></ul></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 1rem;">
+  <h3>My Recommendation: Option A</h3>
+  <p>SCSS is the Angular standard — it gives you mixins for breakpoint management, nesting for component clarity, and the design system approach you need. We can set up:</p>
+  <ul>
+    <li><code>_variables.scss</code> — all design tokens</li>
+    <li><code>_breakpoints.scss</code> — consistent breakpoint mixins</li>
+    <li><code>_utilities.scss</code> — responsive helpers</li>
+    <li><code>_typography.scss</code> — fluid type scale with clamp()</li>
+    <li>Component-scoped SCSS per page/component</li>
+  </ul>
+</div>
+
+<p class="subtitle">Take a look and let me know which approach you prefer (click to select), or if you'd like a hybrid.</p>

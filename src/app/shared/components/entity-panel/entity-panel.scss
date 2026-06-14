@@ -1,0 +1,240 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  color: var(--ae-text);
+}
+
+.entity-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.loading-state,
+.placeholder-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--ae-muted);
+  font-size: 14px;
+}
+
+.panel-header {
+  padding: 16px;
+  border-bottom: 1px solid var(--ae-border);
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.entity-name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ae-text);
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  color: var(--ae-muted);
+  font-size: 22px;
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+}
+
+.close-btn:hover {
+  color: var(--ae-text);
+}
+
+.header-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.type-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.type-badge.type-public-company { background: #EAF2FF; color: var(--ae-blue); }
+.type-badge.type-person { background: #DCFCE7; color: #166534; }
+.type-badge.type-private-company { background: #F3E8FF; color: #7E22CE; }
+.type-badge.type-country { background: #FFF7ED; color: #C2410C; }
+.type-badge.type-government { background: #FEF3C7; color: #92400E; }
+.type-badge.type-financial-institution { background: #E0F2FE; color: #0369A1; }
+.type-badge:not([class*='type-']) { background: #EEF2F7; color: #64748B; }
+
+.ticker {
+  font-size: 12px;
+  color: var(--ae-muted);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.tab-bar {
+  display: flex;
+  border-bottom: 1px solid var(--ae-border);
+}
+
+.tab {
+  flex: 1;
+  padding: 10px 12px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--ae-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+
+.tab:hover {
+  color: var(--ae-text);
+}
+
+.tab.active {
+  color: var(--ae-blue);
+  border-bottom-color: var(--ae-blue);
+}
+
+.tab-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+}
+
+.tab-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.tab-content::-webkit-scrollbar-track {
+  background: #fff;
+}
+
+.tab-content::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 3px;
+}
+
+.relationships-list,
+.events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.relationship-card,
+.event-card {
+  padding: 10px;
+  background: #fff;
+  border: 1px solid var(--ae-border);
+  border-radius: 12px;
+}
+
+.rel-header,
+.event-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.rel-type-badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ae-blue);
+  background: #EAF2FF;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.rel-confidence,
+.event-date {
+  font-size: 11px;
+  color: var(--ae-muted);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.weight-bar-container {
+  height: 4px;
+  background: #E2E8F0;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.weight-bar {
+  height: 100%;
+  background: var(--ae-blue);
+  border-radius: 2px;
+  transition: width 0.3s;
+}
+
+.event-type {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ae-text);
+}
+
+.sentiment-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.sentiment-positive { background: #DCFCE7; color: #166534; }
+.sentiment-negative { background: #FEE2E2; color: #991B1B; }
+.sentiment-neutral { background: #EEF2F7; color: #64748B; }
+
+.empty-tab {
+  color: var(--ae-muted);
+  font-size: 13px;
+  text-align: center;
+  padding: 18px;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.metric-item {
+  padding: 10px;
+  background: #F8FAFC;
+  border: 1px solid var(--ae-border);
+  border-radius: 12px;
+}
+
+.metric-label {
+  display: block;
+  font-size: 11px;
+  color: var(--ae-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+
+.metric-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ae-text);
+}
+

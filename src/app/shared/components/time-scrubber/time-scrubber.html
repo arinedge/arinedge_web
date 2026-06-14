@@ -1,0 +1,54 @@
+<div class="time-scrubber">
+  <span class="timeline-label">Timeline</span>
+
+  <div class="presets">
+    <button
+      class="preset-btn"
+      [class.active]="activePreset === 7"
+      (click)="setPreset(7)"
+    >7D</button>
+    <button
+      class="preset-btn"
+      [class.active]="activePreset === 30"
+      (click)="setPreset(30)"
+    >30D</button>
+    <button
+      class="preset-btn"
+      [class.active]="activePreset === 90"
+      (click)="setPreset(90)"
+    >90D</button>
+    <button
+      class="preset-btn"
+      [class.active]="activePreset === 0"
+      (click)="setPreset(0)"
+    >All</button>
+  </div>
+
+  <div class="date-inputs">
+    <label class="date-field">
+      <span class="date-label">From</span>
+      <input
+        type="date"
+        class="date-input"
+        [(ngModel)]="startDate"
+        (change)="onDateChange()"
+      />
+    </label>
+    <label class="date-field">
+      <span class="date-label">To</span>
+      <input
+        type="date"
+        class="date-input"
+        [(ngModel)]="endDate"
+        (change)="onDateChange()"
+      />
+    </label>
+  </div>
+
+  <button class="clear-btn" (click)="clear()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="18" y1="6" x2="6" y2="18"/>
+      <line x1="6" y1="6" x2="18" y2="18"/>
+    </svg>
+  </button>
+</div>

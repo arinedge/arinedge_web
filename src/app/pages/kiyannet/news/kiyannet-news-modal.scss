@@ -1,0 +1,26 @@
+.modal-article-img {
+  width: 100%;
+  max-height: 400px;
+  object-fit: cover;
+  border-radius: var(--bs-border-radius);
+}
+
+.modal-article-description {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--bs-gray-700);
+}
+
+.modal-article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--bs-gray-200);
+}
+
+.meta-item {
+  font-size: 0.875rem;
+  color: var(--bs-gray-600);
+}

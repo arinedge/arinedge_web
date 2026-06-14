@@ -1,0 +1,120 @@
+<div class="entity-panel">
+  @if (loading) {
+    <div class="loading-state">Loading entity details...</div>
+  } @else if (entity) {
+    <div class="panel-header">
+      <div class="header-top">
+        <h3 class="entity-name">{{ entity.canonical_name }}</h3>
+        <button class="close-btn" (click)="onClose()">&times;</button>
+      </div>
+      <div class="header-meta">
+        <span class="type-badge" [class]="'type-' + entity.entity_type.replace(/\s+/g, '-').toLowerCase()">
+          {{ entity.entity_type }}
+        </span>
+        @if (entity.ticker) {
+          <span class="ticker">({{ entity.ticker }})</span>
+        }
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button
+        class="tab"
+        [class.active]="activeTab === 'relationships'"
+        (click)="setActiveTab('relationships')"
+      >
+        Relationships ({{ relationships.length }})
+      </button>
+      <button
+        class="tab"
+        [class.active]="activeTab === 'events'"
+        (click)="setActiveTab('events')"
+      >
+        Events ({{ events.length }})
+      </button>
+      <button
+        class="tab"
+        [class.active]="activeTab === 'metrics'"
+        (click)="setActiveTab('metrics')"
+      >
+        Metrics
+      </button>
+    </div>
+
+    <div class="tab-content">
+      @if (activeTab === 'relationships') {
+        <div class="relationships-list">
+          @for (rel of relationships; track rel.id) {
+            <div class="relationship-card">
+              <div class="rel-header">
+                <span class="rel-type-badge">{{ rel.relation_type }}</span>
+                <span class="rel-confidence">{{ (rel.confidence * 100).toFixed(0) }}%</span>
+              </div>
+              <div class="weight-bar-container">
+                <div class="weight-bar" [style.width.%]="(rel.weight / 5) * 100"></div>
+              </div>
+            </div>
+          } @empty {
+            <div class="empty-tab">No relationships found</div>
+          }
+        </div>
+      }
+
+      @if (activeTab === 'events') {
+        <div class="events-list">
+          @for (event of events; track event.id) {
+            <div class="event-card">
+              <div class="event-header">
+                <span class="event-type">{{ event.event_type_raw || 'Unknown' }}</span>
+                <span class="sentiment-badge" [class]="'sentiment-' + (event.sentiment || 'neutral').toLowerCase()">
+                  {{ event.sentiment || 'neutral' }}
+                </span>
+              </div>
+              <div class="event-date">{{ event.event_date || event.article_date || event.created_at | date }}</div>
+              @if (event.evidence_span) {
+                <div class="evidence-span">{{ event.evidence_span }}</div>
+              }
+            </div>
+          } @empty {
+            <div class="empty-tab">No events found</div>
+          }
+        </div>
+      }
+
+      @if (activeTab === 'metrics') {
+        @if (metrics) {
+          <div class="metrics-grid">
+            <div class="metric-item">
+              <span class="metric-label">PageRank</span>
+              <span class="metric-value">{{ metrics.pagerank.toFixed(4) }}</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Centrality</span>
+              <span class="metric-value">{{ metrics.degree_centrality.toFixed(4) }}</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Betweenness</span>
+              <span class="metric-value">{{ metrics.betweenness.toFixed(4) }}</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Mention Velocity</span>
+              <span class="metric-value">{{ metrics.mention_velocity.toFixed(2) }}</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Sentiment</span>
+              <span class="metric-value">{{ metrics.sentiment_score.toFixed(4) }}</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Sentiment Velocity</span>
+              <span class="metric-value">{{ metrics.sentiment_velocity.toFixed(4) }}</span>
+            </div>
+          </div>
+        } @else {
+          <div class="empty-tab">No metrics available</div>
+        }
+      }
+    </div>
+  } @else {
+    <div class="placeholder-state">Select an entity to view details</div>
+  }
+</div>

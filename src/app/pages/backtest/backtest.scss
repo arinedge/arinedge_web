@@ -1,0 +1,10 @@
+@use '../../../styles/variables' as *;
+@use '../../../styles/breakpoints' as *;
+
+.btn-run-backtest {
+  min-height: 44px;
+}
+
+.chart-placeholder-lg {
+  height: 260px;
+}

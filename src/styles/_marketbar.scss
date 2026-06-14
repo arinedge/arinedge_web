@@ -1,0 +1,291 @@
+@use 'variables' as *;
+@use 'breakpoints' as *;
+
+// ─── Market Bar ───
+.market-bar {
+  background: $primary-dark;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  border-top: 1px solid rgba(255,255,255,0.05);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  height: $marketbar-height;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.market-bar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.market-items {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.market-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  padding: 0 0.6rem;
+  height: $marketbar-height;
+}
+
+.market-item-gauge {
+  gap: 0.5rem;
+}
+
+.market-label {
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: rgba(255,255,255,1);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.market-value {
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-family: $font-mono;
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+  min-width: 9ch;
+  text-align: right;
+
+  &.up { color: $success; }
+  &.down { color: $danger; }
+  &.neutral { color: $gray-300; }
+}
+
+.market-change {
+  font-size: 0.65rem;
+  font-weight: 500;
+  font-family: $font-mono;
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+  min-width: 8ch;
+
+  &.up { color: $success; }
+  &.down { color: $danger; }
+  &.neutral { color: $gray-300; }
+}
+
+.marketbar-secondary {
+  display: flex;
+  align-items: center;
+}
+
+.market-divider {
+  width: 1px;
+  height: 16px;
+  background: rgba(255,255,255,0.06);
+  flex-shrink: 0;
+}
+
+.market-sep {
+  color: $gray-500;
+  font-size: 0.6rem;
+  font-weight: 300;
+}
+
+.market-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-left: 0.75rem;
+  border-left: 1px solid rgba(255,255,255,0.06);
+  flex-shrink: 0;
+}
+
+.market-status {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+
+  &.open {
+    color: $success;
+    background: rgba($success, 0.1);
+    border: 1px solid rgba($success, 0.2);
+  }
+
+  &.closed {
+    color: #f87171;
+    background: rgba(248, 113, 113, 0.08);
+    border: 1px solid rgba(248, 113, 113, 0.15);
+  }
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.market-status.open .status-dot {
+  background: $success;
+  box-shadow: 0 0 8px rgba($success, 0.8);
+  animation: pulse-dot 1.2s ease-in-out infinite;
+}
+
+.market-status.closed .status-dot {
+  background: #f87171;
+  box-shadow: 0 0 6px rgba(248, 113, 113, 0.4);
+}
+
+@keyframes pulse-dot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.3); opacity: 0.6; }
+}
+
+.market-divider-v {
+  width: 1px;
+  height: 14px;
+  background: rgba(255,255,255,0.06);
+  flex-shrink: 0;
+}
+
+.market-clock {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+
+  i {
+    color: $secondary;
+    font-size: 0.75rem;
+  }
+}
+
+.market-updated {
+  font-size: 0.6rem;
+  font-weight: 500;
+  color: rgba(255,255,255,0.4);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+// ─── Sentiment Gauge ───
+.sentiment-gauge {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.sentiment-bar {
+  width: 42px;
+  height: 4px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.sentiment-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, $danger, $secondary, $success);
+}
+
+.sentiment-label {
+  font-size: 0.62rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+
+  &.bullish { color: $success; }
+  &.bearish { color: $danger; }
+  &.neutral { color: $gray-300; }
+}
+
+// ─── Market Stress ───
+.stress-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.stress-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: $success;
+
+  &.medium { background: $secondary; }
+  &.high { background: $danger; }
+}
+
+.stress-scale {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.stress-level {
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  background: rgba(255,255,255,0.08);
+
+  &.active {
+    background: $success;
+  }
+}
+
+.stress-label {
+  font-size: 0.6rem;
+  font-weight: 600;
+  color: $success;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+// ─── Responsive ───
+@include respond-below(md) {
+  .market-bar {
+    min-height: 28px;
+  }
+
+  .market-item {
+    padding: 0 $space-2;
+    gap: $space-1;
+    min-height: 28px;
+  }
+
+  .market-tools {
+    gap: $space-1;
+  }
+
+  .market-divider-v {
+    display: none;
+  }
+
+  .market-clock {
+    display: none;
+  }
+}

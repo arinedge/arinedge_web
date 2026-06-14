@@ -1,0 +1,342 @@
+<div class="container-fluid px-3 px-md-4 py-3">
+  @let mi = marketIntel();
+
+  <!-- Symbol Selector + Underlying Price -->
+  <div class="d-flex align-items-center gap-3 flex-wrap mb-3">
+    <div class="dropdown">
+      <button class="btn btn-outline-primary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+        {{ selectedSymbol()?.symbol || 'Select Symbol' }}
+      </button>
+      <ul class="dropdown-menu" style="max-height: 300px; overflow-y: auto;">
+        @for (sym of symbols(); track sym.id) {
+          <li><a class="dropdown-item" href="#" (click)="$event.preventDefault(); selectSymbol(sym)">{{ sym.symbol }}</a></li>
+        }
+      </ul>
+    </div>
+    <span class="fw-bold title-md">{{ selectedSymbol()?.name || '' }}</span>
+    <span class="text-success fw-semibold small">{{ underlyingPrice() | number:'1.2-2' }}</span>
+    <span class="badge bg-light text-dark ms-2">
+      Lot: {{ selectedSymbol()?.lot_size || '-' }}
+    </span>
+  </div>
+
+  <!-- Expiry Pills -->
+  <div class="expiry-pills mb-3">
+    @for (exp of expiries(); track exp.id) {
+      <button
+        class="expiry-pill"
+        [class.active]="selectedExpiry()?.id === exp.id"
+        (click)="selectExpiry(exp)"
+      >
+        {{ exp.expiry_date | date:'dd MMM' }}
+        <span class="dte-badge">{{ getDaysToExpiry(exp.expiry_timestamp) }}d</span>
+      </button>
+    }
+  </div>
+
+  <!-- View Controls -->
+  <div class="view-controls d-flex align-items-center gap-2 flex-wrap mb-3">
+    <div class="btn-group" role="group">
+      <button class="btn" [class.btn-primary]="viewMode() === 'calls'" [class.btn-outline-primary]="viewMode() !== 'calls'" (click)="setViewMode('calls')">Calls</button>
+      <button class="btn" [class.btn-primary]="viewMode() === 'puts'" [class.btn-outline-primary]="viewMode() !== 'puts'" (click)="setViewMode('puts')">Puts</button>
+      <button class="btn" [class.btn-primary]="viewMode() === 'both'" [class.btn-outline-primary]="viewMode() !== 'both'" (click)="setViewMode('both')">Both</button>
+    </div>
+    <button class="btn btn-sm" [class.btn-secondary]="showGreeks()" [class.btn-outline-secondary]="!showGreeks()" (click)="toggleGreeks()">
+      <i class="fa fa-calculator me-1"></i>Greeks
+    </button>
+    @if (lastUpdated(); as ts) {
+      <small class="text-muted ms-auto">Updated: {{ ts | date:'HH:mm:ss' }}</small>
+    }
+  </div>
+
+  <!-- Main Grid: 9 (chain) + 3 (details) -->
+  <div class="row g-3">
+    <!-- Left: Option Chain -->
+    <div class="col-lg-9">
+      <div class="card-coinbase elevated p-0 overflow-hidden chain-card">
+        @if (loading()) {
+          <div class="chain-loading-bar"></div>
+        }
+        <div class="table-responsive">
+          <table class="table option-chain-table mb-0">
+            <thead>
+              <tr>
+                @if (viewMode() !== 'puts') {
+                  @if (showGreeks()) {
+                    <th class="text-end">Δ</th>
+                    <th class="text-end">γ</th>
+                    <th class="text-end">θ</th>
+                    <th class="text-end">ν</th>
+                  }
+                  <th class="text-end">OI</th>
+                  <th class="text-end">Vol</th>
+                  <th class="text-end">Bid</th>
+                  <th class="text-end">Ask</th>
+                  <th class="text-end">LTP</th>
+                  <th class="text-end">IV</th>
+                }
+                <th class="text-center strike-col">Strike</th>
+                @if (viewMode() !== 'calls') {
+                  <th class="text-end">IV</th>
+                  <th class="text-end">LTP</th>
+                  <th class="text-end">Ask</th>
+                  <th class="text-end">Bid</th>
+                  <th class="text-end">Vol</th>
+                  <th class="text-end">OI</th>
+                  @if (showGreeks()) {
+                    <th class="text-end">ν</th>
+                    <th class="text-end">θ</th>
+                    <th class="text-end">γ</th>
+                    <th class="text-end">Δ</th>
+                  }
+                }
+              </tr>
+            </thead>
+            <tbody>
+                @if (chain().length !== filteredChain().length) {
+                  <tr><td [attr.colspan]="showGreeks() ? 21 : 13" class="text-muted caption text-center py-1">Showing {{ filteredChain().length }} of {{ chain().length }} strikes</td></tr>
+                }
+                @for (row of filteredChain(); track trackByStrike($index, row)) {
+                <tr class="chain-row"
+                  [class.row-atm]="row.isATM"
+                  [class.row-selected]="selectedStrike()?.strike === row.strike"
+                  [class.row-hovered]="hoveredStrike()?.strike === row.strike && selectedStrike()?.strike !== row.strike"
+                  (click)="selectStrike(row)"
+                  (mouseenter)="hoverStrike(row)"
+                  (mouseleave)="hoverStrike(null)">
+                  <!-- CE Side -->
+                  @if (viewMode() !== 'puts') {
+                    @if (showGreeks()) {
+                      <td class="text-end greek-cell" [class.cell-itm-call]="row.callItm">{{ (row.call?.delta | number:'1.2-2') ?? '-' }}</td>
+                      <td class="text-end greek-cell" [class.cell-itm-call]="row.callItm">{{ (row.call?.gamma | number:'1.4-4') ?? '-' }}</td>
+                      <td class="text-end greek-cell" [class.cell-itm-call]="row.callItm">{{ (row.call?.theta | number:'1.2-2') ?? '-' }}</td>
+                      <td class="text-end greek-cell" [class.cell-itm-call]="row.callItm">{{ (row.call?.vega | number:'1.2-2') ?? '-' }}</td>
+                    }
+                    <td class="text-end oi-cell" [class.cell-itm-call]="row.callItm">
+                      <div class="oi-bar-wrapper">
+                        <div class="oi-bar oi-bar-ce" [style.width]="getOiBarWidth(row.call?.oi ?? null, maxOi())"></div>
+                      </div>
+                      <span class="oi-value">{{ formatNumber(row.call?.oi ?? null) }}</span>
+                    </td>
+                    <td class="text-end" [class.cell-itm-call]="row.callItm">{{ formatNumber(row.call?.volume ?? null) }}</td>
+                    <td class="text-end bid-cell" [class.cell-itm-call]="row.callItm">{{ (row.call?.bid | number:'1.2-2') ?? '-' }}</td>
+                    <td class="text-end ask-cell" [class.cell-itm-call]="row.callItm">{{ (row.call?.ask | number:'1.2-2') ?? '-' }}</td>
+                    <td class="text-end ltp-cell" [class.cell-itm-call]="row.callItm" [class.text-up]="(row.call?.change ?? 0) > 0" [class.text-down]="(row.call?.change ?? 0) < 0">
+                      {{ (row.call?.last_price | number:'1.2-2') ?? '-' }}
+                    </td>
+                    <td class="text-end" [class.cell-itm-call]="row.callItm">{{ (row.call?.iv | percent:'1.1-1') ?? '-' }}</td>
+                  }
+                  <!-- Strike -->
+                  <td class="text-center strike-col fw-bold" [class.text-secondary]="row.isATM">
+                    {{ row.strike | number:'1.0-0' }}
+                  </td>
+                  <!-- PE Side -->
+                  @if (viewMode() !== 'calls') {
+                    <td class="text-end" [class.cell-itm-put]="row.putItm">{{ (row.put?.iv | percent:'1.1-1') ?? '-' }}</td>
+                    <td class="text-end ltp-cell" [class.cell-itm-put]="row.putItm" [class.text-up]="(row.put?.change ?? 0) > 0" [class.text-down]="(row.put?.change ?? 0) < 0">
+                      {{ (row.put?.last_price | number:'1.2-2') ?? '-' }}
+                    </td>
+                    <td class="text-end ask-cell" [class.cell-itm-put]="row.putItm">{{ (row.put?.ask | number:'1.2-2') ?? '-' }}</td>
+                    <td class="text-end bid-cell" [class.cell-itm-put]="row.putItm">{{ (row.put?.bid | number:'1.2-2') ?? '-' }}</td>
+                    <td class="text-end" [class.cell-itm-put]="row.putItm">{{ formatNumber(row.put?.volume ?? null) }}</td>
+                    <td class="text-end oi-cell" [class.cell-itm-put]="row.putItm">
+                      <div class="oi-bar-wrapper">
+                        <div class="oi-bar oi-bar-pe" [style.width]="getOiBarWidth(row.put?.oi ?? null, maxOi())"></div>
+                      </div>
+                      <span class="oi-value">{{ formatNumber(row.put?.oi ?? null) }}</span>
+                    </td>
+                    @if (showGreeks()) {
+                      <td class="text-end greek-cell" [class.cell-itm-put]="row.putItm">{{ (row.put?.vega | number:'1.2-2') ?? '-' }}</td>
+                      <td class="text-end greek-cell" [class.cell-itm-put]="row.putItm">{{ (row.put?.theta | number:'1.2-2') ?? '-' }}</td>
+                      <td class="text-end greek-cell" [class.cell-itm-put]="row.putItm">{{ (row.put?.gamma | number:'1.4-4') ?? '-' }}</td>
+                      <td class="text-end greek-cell" [class.cell-itm-put]="row.putItm">{{ (row.put?.delta | number:'1.2-2') ?? '-' }}</td>
+                    }
+                  }
+                </tr>
+              } @empty {
+                <tr>
+                  <td [attr.colspan]="showGreeks() ? 21 : 13" class="text-center py-4 text-muted">
+                    @if (loading()) {
+                      Loading option chain...
+                    } @else {
+                      No data available for this symbol/expiry
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Analytics Footer -->
+        <div class="af-bar">
+          <div class="af-item"><span class="af-lbl">PCR</span><span class="af-v" [class.text-up]="analytics().pcr > 1" [class.text-down]="analytics().pcr < 0.8">{{ analytics().pcr | number:'1.2-2' }}</span></div>
+          <div class="af-item"><span class="af-lbl">Max Pain</span><span class="af-v">{{ analytics().maxPain | number:'1.0-0' }}</span></div>
+          <div class="af-item"><span class="af-lbl">ATM IV</span><span class="af-v">{{ analytics().atmIv | number:'1.1-1' }}%</span></div>
+          <div class="af-item"><span class="af-lbl">CE OI</span><span class="af-v">{{ formatNumber(analytics().totalCeOi) }}</span></div>
+          <div class="af-item"><span class="af-lbl">PE OI</span><span class="af-v">{{ formatNumber(analytics().totalPeOi) }}</span></div>
+          <div class="af-item"><span class="af-lbl">Vol</span><span class="af-v">{{ formatNumber(analytics().totalVolume) }}</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Market Intel + Gamma Profile + Strike Detail -->
+    <div class="col-lg-3 d-flex flex-column gap-3">
+      <!-- Market Intelligence Card -->
+      <div class="card-coinbase elevated mh-card">
+        <div class="mh-grid">
+          <div class="mh-row"><span class="mh-lbl">SPOT</span><span class="mh-v">{{ underlyingPrice() | number:'1.2-2' }}</span></div>
+          <div class="mh-row"><span class="mh-lbl">ATM</span><span class="mh-v">{{ mi.atmStrike | number:'1.0-0' }}</span></div>
+          <div class="mh-row"><span class="mh-lbl">DTE</span><span class="mh-v">{{ mi.dte }}d</span></div>
+          <div class="mh-row"><span class="mh-lbl">PCR</span><span class="mh-v" [class.text-up]="analytics().pcr > 1" [class.text-down]="analytics().pcr < 0.8">{{ analytics().pcr | number:'1.2-2' }}</span></div>
+          <div class="mh-row"><span class="mh-lbl">MAX PAIN</span><span class="mh-v mh-v-maxpain">{{ analytics().maxPain | number:'1.0-0' }}</span></div>
+          <div class="mh-row"><span class="mh-lbl">EXP. MOVE</span><span class="mh-v">{{ mi.expectedMove | number:'1.0-0' }} <span class="mh-sub">±{{ mi.expectedMovePct | number:'1.1-1' }}%</span></span></div>
+        </div>
+        <div class="mh-gd-row">
+          <div class="mh-gd">
+            <span class="mh-lbl">GEX</span>
+            <span><span class="mh-v" [class.text-up]="mi.netGex >= 0" [class.text-down]="mi.netGex < 0">{{ formatNumber(mi.netGex) }}</span> <span class="mh-badge" [class.bg-up]="mi.gammaRegime === 'Long γ'" [class.bg-down]="mi.gammaRegime === 'Short γ'" [class.bg-neutral]="mi.gammaRegime === 'Flat γ'">{{ mi.gammaRegime }}</span></span>
+          </div>
+          <div class="mh-gd">
+            <span class="mh-lbl">DEX</span>
+            <span><span class="mh-v" [class.text-up]="mi.netDex >= 0" [class.text-down]="mi.netDex < 0">{{ formatNumber(mi.netDex) }}</span> <span class="mh-badge" [class.bg-up]="mi.dealerBias === 'Bullish'" [class.bg-down]="mi.dealerBias === 'Bearish'" [class.bg-neutral]="mi.dealerBias === 'Neutral'">{{ mi.dealerBias }}</span></span>
+          </div>
+        </div>
+        <div class="mh-upd">{{ lastUpdated() | date:'HH:mm:ss' }}</div>
+      </div>
+
+      <!-- Gamma Profile -->
+      @let gp = gammaProfile();
+      <div class="card-coinbase elevated gp-card">
+        <div class="gp-header"><span class="gp-title">γ Profile</span><span class="gp-lbl">{{ filteredChain().length }} strikes</span></div>
+        <div class="gp-chart">
+          @for (item of gp.data; track item.strike) {
+            <div class="gp-bar" [class.gp-atm]="item.isATM"
+              [style.background]="item.netGamma >= 0 ? 'rgba(var(--bs-success-rgb),.5)' : 'rgba(var(--bs-danger-rgb),.5)'"
+              [style.width.%]="Math.abs(item.netGamma) / gp.max * 100"
+              [title]="item.strike + ': ' + formatNumber(item.netGamma)"></div>
+          }
+        </div>
+      </div>
+
+      @if (detailRow(); as row) {
+        @let dd = detailData();
+        <div class="card-coinbase elevated detail-card">
+          <!-- Header: Strike + Spot -->
+          <div class="dc-header d-flex justify-content-between align-items-center">
+            <div>
+              <span class="dc-strike">{{ row.strike | number:'1.0-0' }}</span>
+              <span class="badge ms-1" style="font-size:0.5rem;vertical-align:middle;padding:2px 5px;"
+                [class.bg-success]="row.isATM" [class.bg-warning]="!row.isATM && row.callItm"
+                [class.bg-secondary]="!row.isATM && !row.callItm && !row.putItm" [class.bg-danger]="!row.isATM && row.putItm">
+                {{ row.isATM ? 'ATM' : row.callItm || row.putItm ? 'ITM' : 'OTM' }}
+              </span>
+            </div>
+            <div class="text-end">
+              <span class="dc-spot">{{ underlyingPrice() | number:'1.2-2' }}</span>
+              <span style="font-size:0.5rem;color:$muted;display:block;line-height:1;">Spot</span>
+            </div>
+          </div>
+
+          <!-- Stats Row: Distance | DTE | Max Pain -->
+          <div class="dc-stats-row">
+            <div class="dc-stat-item">
+              <span class="lbl">Dist</span>
+              <span class="val" [class.text-success]="row.strike > underlyingPrice()" [class.text-danger]="row.strike < underlyingPrice()">
+                {{ ((row.strike - underlyingPrice()) / underlyingPrice() * 100 | number:'1.2-2') }}%
+              </span>
+            </div>
+            <span class="dc-stat-divider"></span>
+            <div class="dc-stat-item">
+              <span class="lbl">DTE</span>
+              <span class="val">{{ dd?.dte ?? '-' }}d</span>
+            </div>
+            <span class="dc-stat-divider"></span>
+            <div class="dc-stat-item">
+              <span class="lbl">Max Pain</span>
+              <span class="val">{{ analytics().maxPain | number:'1.0-0' }}</span>
+            </div>
+          </div>
+
+          <!-- CALL / PUT Section -->
+          <hr class="dc-divider">
+          <div class="dc-section-title">CALL / PUT</div>
+
+          <!-- CE / PE side by side -->
+          <div class="row g-0 dc-callput">
+            <!-- CALL Column -->
+            @if (row.call && dd) {
+              <div class="col-6 dc-callput-col dc-callput-ce">
+                <div class="dc-col-inner">
+                  <div class="dc-stat"><span class="lbl">B/E</span><span class="val">{{ dd.ceBreakeven | number:'1.2-2' }}</span></div>
+                  <div class="dc-stat"><span class="lbl">Int/T</span><span class="val">{{ (dd.ceIntrinsic | number:'1.2-2') }} / {{ (dd.ceTimeValue | number:'1.2-2') }}</span></div>
+                  <div class="dc-stat"><span class="lbl">1%</span><span class="val" [class.text-success]="(dd.ceMove1 ?? 0) >= 0" [class.text-danger]="(dd.ceMove1 ?? 0) < 0">{{ (dd.ceMove1 ?? 0) >= 0 ? '+' : '' }}{{ dd.ceMove1 | number:'1.2-2' }}</span></div>
+                  <div class="dc-stat"><span class="lbl">OI</span><span class="val">{{ formatNumber(row.call.oi) }}</span></div>
+                  <div class="dc-stat"><span class="lbl">Vol</span><span class="val">{{ formatNumber(row.call.volume) }}</span></div>
+                  <div class="dc-tag" [class.tag-up]="(row.call.change ?? 0) > 0" [class.tag-down]="(row.call.change ?? 0) < 0" [class.tag-neutral]="(row.call.change ?? 0) === 0">
+                    @if ((row.call.change ?? 0) > 0) { ▲ Buyers pushing }
+                    @else if ((row.call.change ?? 0) < 0) { ▼ Sellers active }
+                    @else { ― Steady }
+                  </div>
+                  <div class="dc-greeks">
+                    <div><span class="g-lbl">IV</span><span class="g-val">{{ (row.call.iv | percent:'1.1-1') ?? '-' }}</span></div>
+                    <div><span class="g-lbl">Δ</span><span class="g-val">{{ (row.call.delta | number:'1.2-2') ?? '-' }}</span></div>
+                    <div><span class="g-lbl">γ</span><span class="g-val">{{ (row.call.gamma | number:'1.3-3') ?? '-' }}</span></div>
+                    <div><span class="g-lbl">θ</span><span class="g-val">{{ (row.call.theta | number:'1.1-1') ?? '-' }}</span></div>
+                    <div><span class="g-lbl">ν</span><span class="g-val">{{ (row.call.vega | number:'1.2-2') ?? '-' }}</span></div>
+                    <div><span class="g-lbl">Sprd</span><span class="g-val">{{ ((row.call.ask ?? 0) - (row.call.bid ?? 0) | number:'1.2-2') }}</span></div>
+                  </div>
+                </div>
+              </div>
+            }
+
+            <!-- PUT Column -->
+            @if (row.put && dd) {
+              <div class="col-6 dc-callput-col dc-callput-pe">
+                <div class="dc-col-inner">
+                  <div class="dc-stat"><span class="lbl">B/E</span><span class="val">{{ dd.peBreakeven | number:'1.2-2' }}</span></div>
+                  <div class="dc-stat"><span class="lbl">Int/T</span><span class="val">{{ (dd.peIntrinsic | number:'1.2-2') }} / {{ (dd.peTimeValue | number:'1.2-2') }}</span></div>
+                  <div class="dc-stat"><span class="lbl">1%</span><span class="val" [class.text-success]="(dd.peMove1 ?? 0) >= 0" [class.text-danger]="(dd.peMove1 ?? 0) < 0">{{ (dd.peMove1 ?? 0) >= 0 ? '+' : '' }}{{ dd.peMove1 | number:'1.2-2' }}</span></div>
+                  <div class="dc-stat"><span class="lbl">OI</span><span class="val">{{ formatNumber(row.put.oi) }}</span></div>
+                  <div class="dc-stat"><span class="lbl">Vol</span><span class="val">{{ formatNumber(row.put.volume) }}</span></div>
+                  <div class="dc-tag" [class.tag-up]="(row.put.change ?? 0) < 0" [class.tag-down]="(row.put.change ?? 0) > 0" [class.tag-neutral]="(row.put.change ?? 0) === 0">
+                    @if ((row.put.change ?? 0) < 0) { ▲ Short covering }
+                    @else if ((row.put.change ?? 0) > 0) { ▼ Bearish buying }
+                    @else { ― Steady }
+                  </div>
+                  <div class="dc-greeks">
+                    <div><span class="g-lbl">IV</span><span class="g-val">{{ (row.put.iv | percent:'1.1-1') ?? '-' }}</span></div>
+                    <div><span class="g-lbl">Δ</span><span class="g-val">{{ (row.put.delta | number:'1.2-2') ?? '-' }}</span></div>
+                    <div><span class="g-lbl">γ</span><span class="g-val">{{ (row.put.gamma | number:'1.3-3') ?? '-' }}</span></div>
+                    <div><span class="g-lbl">θ</span><span class="g-val">{{ (row.put.theta | number:'1.1-1') ?? '-' }}</span></div>
+                    <div><span class="g-lbl">ν</span><span class="g-val">{{ (row.put.vega | number:'1.2-2') ?? '-' }}</span></div>
+                    <div><span class="g-lbl">Sprd</span><span class="g-val">{{ ((row.put.ask ?? 0) - (row.put.bid ?? 0) | number:'1.2-2') }}</span></div>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Market Context Footer -->
+          @if (analytics(); as a) {
+            <div class="dc-footer">
+              <span class="dc-f-icon">⚡</span>
+              @if (a.pcr > 1.1) {
+                <span class="dc-f-txt">Put volume dominates (PCR {{ a.pcr | number:'1.2-2' }}) — bearish sentiment</span>
+              } @else if (a.pcr < 0.8) {
+                <span class="dc-f-txt">Call volume dominates (PCR {{ a.pcr | number:'1.2-2' }}) — bullish sentiment</span>
+              } @else {
+                <span class="dc-f-txt">Balanced put/call activity (PCR {{ a.pcr | number:'1.2-2' }})</span>
+              }
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="card-coinbase elevated detail-card detail-card-empty">
+          <i class="fa fa-hand-pointer fa-2x mb-2"></i>
+          <small>Click or hover a strike<br>to view details</small>
+        </div>
+      }
+    </div>
+  </div>
+</div>

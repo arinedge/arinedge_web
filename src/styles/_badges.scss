@@ -1,0 +1,16 @@
+.ae-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.ae-badge.alert { background: #FFF7ED; color: #C2410C; }
+.ae-badge.warning { background: #FEF3C7; color: #92400E; }
+.ae-badge.info { background: #EAF2FF; color: var(--ae-blue); }
+.ae-badge.success { background: #DCFCE7; color: #166534; }
+.ae-badge.danger { background: #FEE2E2; color: #991B1B; }
+.ae-badge.neutral { background: #EEF2F7; color: #334155; }
+

@@ -1,0 +1,104 @@
+<div class="container-fluid px-3 px-md-4 py-3">
+  <div class="page-header">
+    <h5 class="title-lg mb-1">News Feed</h5>
+    <p>Real-time market news from top financial sources</p>
+  </div>
+
+  <!-- Filters -->
+  <div class="card-coinbase elevated mb-3">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label small mb-1">Source</label>
+          <select class="form-select form-select-sm" [ngModel]="selectedSource()" (ngModelChange)="selectedSource.set($event)">
+            <option value="">All Sources</option>
+            @for (s of filtersAvailable()?.sources; track s) {
+              <option [value]="s">{{ s }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small mb-1">Author</label>
+          <select class="form-select form-select-sm" [ngModel]="selectedAuthor()" (ngModelChange)="selectedAuthor.set($event)">
+            <option value="">All Authors</option>
+            @for (a of filtersAvailable()?.authors; track a) {
+              <option [value]="a">{{ a }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small mb-1">From</label>
+          <input type="date" class="form-control form-control-sm" [ngModel]="dateFrom()" (ngModelChange)="dateFrom.set($event)">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small mb-1">To</label>
+          <input type="date" class="form-control form-control-sm" [ngModel]="dateTo()" (ngModelChange)="dateTo.set($event)">
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+          <button class="btn btn-primary btn-sm flex-fill" (click)="applyFilters()" [disabled]="isLoading()">
+            <i class="fa fa-filter me-1"></i>Apply
+          </button>
+                     <button class="btn btn-secondary btn-sm" (click)="clearFilters()" [disabled]="isLoading()">
+            <i class="fa fa-times"></i>
+          </button>
+        </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  @if (isLoading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+  }
+
+  <!-- Error -->
+  @if (error(); as err) {
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      {{ err }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  }
+
+  <!-- Article Grid -->
+  @if (!isLoading() && !error()) {
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3">
+      @for (article of articles(); track article.id) {
+        <div class="col">
+          <app-kiyannet-news-card [article]="article" (view)="openModal($event)" />
+        </div>
+      } @empty {
+        <div class="col-12 text-center py-5">
+          <i class="fa fa-newspaper-o fa-3x text-muted mb-3"></i>
+          <p class="text-muted">No news articles found</p>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Pagination -->
+  @if (pages() > 1) {
+    <nav class="mt-4 d-flex justify-content-between align-items-center" aria-label="News pagination">
+      <small class="text-muted">Showing {{ ((page() - 1) * perPage) + 1 }}-{{ Math.min(page() * perPage, total()) }} of {{ total() }}</small>
+      <ul class="pagination pagination-sm mb-0">
+        <li class="page-item" [class.disabled]="!hasPrev() || isLoading()">
+          <button class="page-link" (click)="goToPage(page() - 1)" [disabled]="!hasPrev() || isLoading()">« Prev</button>
+        </li>
+        @for (p of getPageNumbers(); track p) {
+          <li class="page-item" [class.active]="p === page()" [class.disabled]="isLoading()">
+            <button class="page-link" (click)="goToPage(p)">{{ p }}</button>
+          </li>
+        }
+        <li class="page-item" [class.disabled]="!hasNext() || isLoading()">
+          <button class="page-link" (click)="goToPage(page() + 1)" [disabled]="!hasNext() || isLoading()">Next »</button>
+        </li>
+      </ul>
+    </nav>
+  }
+
+  <!-- Modal -->
+  @if (selectedArticle(); as article) {
+    <app-kiyannet-news-modal [article]="article" />
+  }
+</div>

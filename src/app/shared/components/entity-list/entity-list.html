@@ -1,0 +1,35 @@
+<div class="entity-list">
+  <div class="search-box">
+    <input
+      type="text"
+      class="search-input"
+      placeholder="Search entities..."
+      [ngModel]="searchQuery"
+      (ngModelChange)="onSearch($event)"
+    />
+  </div>
+
+  <div class="entity-cards" (scroll)="onScroll()">
+    @for (entity of entities; track entity.id) {
+      <div class="entity-card" (click)="selectEntity(entity.id)">
+        <div class="entity-name">{{ entity.canonical_name }}</div>
+        <div class="entity-meta">
+          <span class="type-badge" [class]="'type-' + entity.entity_type.replace(/\s+/g, '-').toLowerCase()">
+            {{ entity.entity_type }}
+          </span>
+          @if (entity.ticker) {
+            <span class="ticker">({{ entity.ticker }})</span>
+          }
+        </div>
+      </div>
+    } @empty {
+      @if (!loading) {
+        <div class="empty-state">No entities found</div>
+      }
+    }
+
+    @if (loading) {
+      <div class="loading-indicator">Loading...</div>
+    }
+  </div>
+</div>

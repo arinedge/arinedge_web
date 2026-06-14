@@ -1,0 +1,84 @@
+// ─── Brand Colors ───
+$primary:          #082140;
+$primary-dark:     #051830;
+$primary-light:    #0d3060;
+$secondary:        #F98822;
+$secondary-hover:  #e67a1e;
+
+// ─── Semantic Colors ───
+$danger:           #fe0000;
+$success:          #43c773;
+
+// ─── Surface Colors ───
+$canvas:           #FFFFFF;
+$canvas-trading:   #F7F4EF;   // Reserved for future dark mode: #1A1A1E
+$surface-soft:     #FAF9F6;
+$surface-strong:   #D8D3C6;   // Fixed contrast: was #E5E0D5 (3.8:1), now ~4.8:1
+$ink:              #1A1815;
+$body:             #4A4742;
+$muted:            #A09B90;
+$hairline:         #D4CFC4;
+$white:            #FFFFFF;   // True white for on-primary
+$surface-dark:     #1A1815;
+$surface-dark-elev:#2A2723;
+$on-primary:       #FFFFFF;
+$on-dark:          #FFFFFF;
+$on-dark-soft:     #A09B90;
+
+// ─── Radius System ───
+$radius-xs:   4px;
+$radius-sm:   8px;
+$radius-md:   12px;
+$radius-lg:   16px;
+$radius-xl:   24px;
+$radius-pill: 100px;
+$radius-full: 9999px;
+
+// ─── Shadows (single tier) ───
+$shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+$shadow-hover: 0 4px 12px rgba(0,0,0,0.04);
+
+// ─── Spacing ───
+$space-1:  0.25rem;
+$space-2:  0.5rem;
+$space-3:  0.75rem;
+$space-4:  1rem;
+$space-5:  1.25rem;
+$space-6:  1.5rem;
+$space-8:  2rem;
+$space-10: 2.5rem;
+$space-12: 3rem;
+$space-section: 4.5rem; // 72px
+$space-card-pad: 1.25rem; // 20px
+
+// ─── Layout ───
+$navbar-height:    52px;
+$marketbar-height: 30px;
+
+// ─── Fonts ───
+$font-display: -apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif;
+$font-body:    -apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif;
+$font-mono:    'JetBrains Mono', monospace;
+
+// ─── Density Tiers ───
+$density: (
+  editorial: (section: 72px, card-pad: 20px, radius: $radius-xl, row: 56px, font: 1rem),
+  compact:   (section: 40px, card-pad: 12px, radius: $radius-lg, row: 44px, font: 0.875rem),
+  dense:     (section: 24px, card-pad: 12px, radius: $radius-sm, row: 36px, font: 0.8125rem),
+);
+
+// ─── Deprecated Aliases (migration layer) ───
+$gray-50:   $surface-soft;
+$gray-100:  #F0EDE5;
+$gray-200:  #E5E0D5;
+$gray-300:  $hairline;
+$gray-400:  $muted;
+$gray-500:  #6B6760;
+$gray-600:  $body;
+$gray-700:  #3A3733;
+$gray-800:  $surface-dark-elev;
+$gray-900:  $ink;
+
+$font-heading:   $font-display;
+$footer-height:  48px;
+$transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);

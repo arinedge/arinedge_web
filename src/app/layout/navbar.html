@@ -1,0 +1,92 @@
+<nav class="navbar navbar-expand-xl navbar-coinbase">
+  <div class="container-fluid px-3 px-md-4">
+    <a class="navbar-brand navbar-brand-coinbase" routerLink="/dashboard">
+      <img src="/logo_main.png" alt="ArinEdge" class="navbar-logo">
+    </a>
+
+    <button
+      class="navbar-toggler border-0"
+      type="button"
+      (click)="isNavbarCollapsed = !isNavbarCollapsed"
+      [attr.aria-expanded]="!isNavbarCollapsed"
+      aria-label="Toggle navigation"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" [class.show]="!isNavbarCollapsed">
+      @if (authService.isAuthenticated()) {
+        <ul class="navbar-nav mx-auto">
+          @for (item of navItems; track item.label) {
+            <li
+              class="nav-item"
+              (mouseenter)="onMouseEnter(item.label)"
+              (mouseleave)="onMouseLeave()"
+            >
+              @if (item.children) {
+                <a class="nav-link nav-link-dropdown" [class.active]="activeDropdown === item.label || isActive(item)">
+                  <i class="{{ item.icon }}"></i>
+                  <span>{{ item.label }}</span>
+                  <i class="fa fa-chevron-down nav-chevron"></i>
+                </a>
+                <div class="nav-dropdown" [class.show]="activeDropdown === item.label">
+                  <div class="nav-dropdown-inner">
+                    @for (child of item.children; track child.path) {
+                      <a class="nav-dropdown-item" [routerLink]="child.path" (click)="isNavbarCollapsed = true; activeDropdown = null">
+                        <span class="nav-dropdown-label">{{ child.label }}</span>
+                        <span class="nav-dropdown-desc">{{ child.description }}</span>
+                      </a>
+                    }
+                  </div>
+                </div>
+              } @else {
+                <a
+                  class="nav-link"
+                  [class.active]="isActive(item)"
+                  [routerLink]="item.path"
+                  (click)="isNavbarCollapsed = true"
+                >
+                  <i class="{{ item.icon }}"></i>
+                  <span>{{ item.label }}</span>
+                </a>
+              }
+            </li>
+          }
+        </ul>
+
+        <div class="navbar-end d-flex align-items-center gap-2">
+          <button class="notification-btn" type="button">
+            <i class="fa fa-bell"></i>
+            <span class="notification-badge">3</span>
+          </button>
+          <div class="dropdown">
+            <button class="btn btn-link text-white text-decoration-none d-flex align-items-center user-btn" type="button" (click)="userMenuOpen = !userMenuOpen">
+              <span class="user-avatar">{{ (authService.user()?.name?.charAt(0) || 'U').toUpperCase() }}</span>
+              <span class="d-none d-lg-inline user-name-label">{{ authService.user()?.public_id || authService.user()?.username || 'User' }}</span>
+              <i class="fa fa-chevron-down user-chevron"></i>
+            </button>
+            @if (userMenuOpen) {
+              <ul class="dropdown-menu dropdown-menu-coinbase dropdown-menu-end show">
+                <li><span class="dropdown-item-text">{{ authService.user()?.email }}</span></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" routerLink="/profile" (click)="userMenuOpen = false"><i class="fa fa-user me-2" ></i>Profile</a></li>
+                <li><a class="dropdown-item" href="#" (click)="userMenuOpen = false"><i class="fa fa-cog me-2" ></i>Settings</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="#" (click)="logout(); $event.preventDefault()"><i class="fa fa-sign-out me-2" ></i>Sign out</a></li>
+              </ul>
+            }
+          </div>
+        </div>
+      } @else {
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="btn-signin-nav" routerLink="/login">Sign in</a>
+          </li>
+          <li class="nav-item ms-2">
+            <a class="btn-signup-nav" routerLink="/signup">Get started</a>
+          </li>
+        </ul>
+      }
+    </div>
+  </div>
+</nav>

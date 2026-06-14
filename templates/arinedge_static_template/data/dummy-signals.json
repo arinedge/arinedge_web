@@ -1,0 +1,22 @@
+{
+  "signals": [
+    {
+      "signal": "PCR extreme",
+      "family": "Options",
+      "severity": "warning",
+      "meaning": "One-sided option positioning"
+    },
+    {
+      "signal": "Entity velocity spike",
+      "family": "News",
+      "severity": "warning",
+      "meaning": "Narrative forming"
+    },
+    {
+      "signal": "FII/DII divergence",
+      "family": "Flow",
+      "severity": "info",
+      "meaning": "Institutional pressure split"
+    }
+  ]
+}

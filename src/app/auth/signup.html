@@ -1,0 +1,100 @@
+<div class="min-vh-100 bg-surface-soft">
+  <div class="container-coinbase py-4">
+    <div class="row g-0 align-items-stretch">
+      <!-- Left: brand info -->
+      <div class="col-md-5 d-none d-md-flex flex-column justify-content-center pe-5">
+        <div class="mb-4">
+          <h4 style="font-weight: 800; color: #082140; letter-spacing: -0.03em;">
+            <i class="fa fa-line-chart me-2"></i>Arin<span style="color: #F98822;">Edge</span>
+          </h4>
+        </div>
+        <p class="title-md mb-4" style="line-height: 1.4;">Institutional-grade quantitative trading for advanced retail traders</p>
+        <div class="d-flex flex-column gap-4">
+          <div>
+            <p class="caption-strong text-primary mb-1">THE MISSION</p>
+            <p class="body-sm text-body">An institutional-grade quantitative trading and risk management platform designed for advanced retail traders in the Indian market.</p>
+          </div>
+          <div>
+            <p class="caption-strong" style="color: #F98822; mb-1">MATHEMATICAL EDGE, NO SIGNALS</p>
+            <p class="body-sm text-body">We refuse to feed traders buy/sell tips. Instead, we treat the market as a landscape of measurable risk.</p>
+          </div>
+          <div>
+            <p class="caption-strong text-primary mb-1">THE ENGINE: KIYANNET</p>
+            <p class="body-sm text-body">A highly optimized two-step LLM pipeline converting unstructured financial news into a live Knowledge Graph.</p>
+          </div>
+        </div>
+      </div>
+      <!-- Right: form card -->
+      <div class="col-md-7 d-flex align-items-center">
+        <div class="card-coinbase" style="max-width: 480px; width: 100%;">
+          <div class="text-center mb-3">
+            <div class="d-flex align-items-center justify-content-center mb-3">
+              <span style="width: 52px; height: 52px; border-radius: 12px; background: rgba(249,136,34,0.1); color: #F98822; display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">
+                <i class="fa fa-user-plus"></i>
+              </span>
+            </div>
+            <h5 class="title-md mb-1">Get started</h5>
+            <p class="body-sm text-muted mb-0">Create your free account</p>
+          </div>
+
+          @if (error) {
+            <div class="alert alert-danger py-2 px-3 mb-3" style="font-size: 0.875rem;">
+              <i class="fa fa-exclamation-circle me-1"></i>{{ error }}
+            </div>
+          }
+
+          <form (ngSubmit)="onSubmit()">
+            <div class="mb-2">
+              <label class="form-label">Full name</label>
+              <input type="text" [(ngModel)]="fullName" name="fullName" required class="form-input" placeholder="John Doe" />
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Email address</label>
+              <input type="email" [(ngModel)]="email" name="email" required class="form-input" placeholder="you@example.com" autocomplete="email" />
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Password</label>
+              <div class="position-relative">
+                <input [type]="showPassword ? 'text' : 'password'" [(ngModel)]="password" name="password" required class="form-input pe-5" placeholder="At least 8 characters" autocomplete="new-password" />
+                <button type="button" class="btn-ghost position-absolute end-0 top-0 h-100 px-3" (click)="showPassword = !showPassword" style="border-radius: 0; font-size: 0.8rem;">
+                  <i class="fa" [class.fa-eye]="!showPassword" [class.fa-eye-slash]="showPassword"></i>
+                </button>
+              </div>
+              <!-- Password strength bar -->
+              <div class="mt-2 d-flex align-items-center gap-2">
+                <div class="d-flex gap-1 flex-grow-1">
+                  <div class="flex-grow-1" style="height: 3px; border-radius: 2px; background: #D4CFC4;" [style.background]="passwordStrength >= 1 ? '#43c773' : '#D4CFC4'"></div>
+                  <div class="flex-grow-1" style="height: 3px; border-radius: 2px; background: #D4CFC4;" [style.background]="passwordStrength >= 2 ? '#43c773' : '#D4CFC4'"></div>
+                  <div class="flex-grow-1" style="height: 3px; border-radius: 2px; background: #D4CFC4;" [style.background]="passwordStrength >= 3 ? '#43c773' : '#D4CFC4'"></div>
+                </div>
+                <span class="caption" style="color: #4A4742; min-width: 50px; text-align: right;">
+                  @if (passwordStrength === 0) { Weak }
+                  @else if (passwordStrength === 1) { Fair }
+                  @else if (passwordStrength === 2) { Good }
+                  @else { Strong }
+                </span>
+              </div>
+            </div>
+
+            <!-- Trust signals -->
+            <div class="mb-3 text-center">
+              <p class="caption-strong mb-1" style="color: #082140;">Trusted by 5,000+ active retail traders</p>
+              <p class="caption text-muted mb-0"><i class="fa fa-lock me-1"></i>Free forever. No credit card needed.</p>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100" [disabled]="authService.loading()">
+              @if (authService.loading()) {
+                <span class="spinner-border spinner-border-sm me-1"></span>
+              }
+              Start analyzing markets for free
+            </button>
+          </form>
+
+          <p class="text-center mt-3 mb-0 body-sm text-body">
+            Already have an account? <a routerLink="/login" class="btn-ghost" style="font-size: 0.875rem; padding: 0; display: inline;">Sign in</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

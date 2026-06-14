@@ -1,0 +1,425 @@
+brand:
+  name: "ArinEdge"
+  canonical_name: "ArinEdge"
+  category: "Market Intelligence Platform"
+  market_focus: "Indian equities, derivatives, news, entities, events, risk signals, and market structure"
+  primary_positioning: >
+    ArinEdge is a Market Intelligence Platform for India that connects news,
+    entities, event chains, options data, FII/DII flows, volatility, price action,
+    claim verification, and risk signals into one explainable intelligence layer.
+
+  one_line_pitch: >
+    ArinEdge helps serious market participants understand what changed,
+    who is affected, and what risk is building before it becomes obvious.
+
+  short_description: >
+    ArinEdge is built for Indian market participants who want deeper context
+    than charts, screeners, and headlines. It maps relationships between news,
+    companies, sectors, events, derivatives data, institutional flows, volatility,
+    and risk signals so users can understand market behavior with evidence.
+
+  long_description: >
+    ArinEdge is a research and market-intelligence platform for India.
+    It does not provide buy/sell calls, stock tips, or guaranteed outcomes.
+    Instead, it detects unusual market behavior, tracks event chains,
+    verifies claims, maps affected entities, explains risk build-up,
+    compares current setups with historical patterns, and helps users
+    understand the hidden structure beneath visible market moves.
+
+taglines:
+  primary: "Understand the market beneath the market."
+  secondary:
+    - "Where market signals become intelligence."
+    - "See what changed. Know what matters."
+    - "From market noise to connected intelligence."
+    - "Detect risk before it becomes consensus."
+    - "Indian market intelligence, connected and explainable."
+    - "Beyond screeners. Beyond headlines. Into market structure."
+    - "Track events, anomalies, narratives, and risk in one place."
+
+brand_promise: >
+  ArinEdge turns scattered market data into connected intelligence:
+  what happened, why it matters, who is affected, how risk is changing,
+  and whether similar patterns have appeared before.
+
+core_idea: >
+  Competitors show data. ArinEdge explains relationships.
+  Competitors show what moved. ArinEdge explains why it moved,
+  what changed, who is affected, and what risk may be building.
+
+audience:
+  primary:
+    - "Serious retail investors"
+    - "Active traders"
+    - "F&O market participants"
+    - "Market researchers"
+    - "Small advisory teams"
+    - "Small fund houses"
+    - "Finance creators who need evidence-backed market context"
+  secondary:
+    - "Students learning Indian markets"
+    - "Analysts building watchlists"
+    - "Founders and operators tracking sector risk"
+    - "Journalists covering market narratives"
+
+not_for:
+  - "Users looking for sure-shot stock tips"
+  - "Users looking for guaranteed returns"
+  - "Users looking for blind buy/sell calls"
+  - "Users looking for hype-heavy multibagger content"
+  - "Users who want entertainment instead of research"
+
+product_pillars:
+  kiyannet_event_intelligence:
+    description: >
+      Extracts entities from market news, maps company-event relationships,
+      tracks event chains, detects cause-effect patterns, identifies repeated
+      event structures, compares similar historical events, and tracks official
+      clarifications.
+    user_value: "Helps users understand how market events evolve and which entities are affected."
+
+  nexus_anomaly_intelligence:
+    description: >
+      Detects unusual market behavior across PCR, OI buildup, IV spikes,
+      volume shocks, price-volume divergence, FII/DII flows, volatility shifts,
+      sector rotation, liquidity stress, and options activity.
+    user_value: "Alerts users when something unusual is happening without giving trade instructions."
+
+  entity_intelligence_graph:
+    description: >
+      Maps relationships between companies, sectors, suppliers, customers,
+      competitors, government bodies, projects, promoters, events, and narratives.
+    user_value: "Helps users understand connected exposure and second-order impact."
+
+  risk_intelligence:
+    description: >
+      Tracks market stress, volatility stress, liquidity risk, event risk,
+      correlation risk, gap risk, circuit proximity, crash-risk signals,
+      and portfolio exposure risk.
+    user_value: "Helps users understand what can go wrong before it becomes obvious."
+
+  regime_intelligence:
+    description: >
+      Explains whether the market is in a bullish, bearish, sideways,
+      high-volatility, low-volatility, risk-on, risk-off, sector-led,
+      FII-driven, options-driven, or event-driven regime.
+    user_value: "Gives market context beyond basic price charts."
+
+  options_positioning_intelligence:
+    description: >
+      Converts option chain data into readable market structure intelligence:
+      gamma exposure, max pain, pin risk, IV rank, IV percentile, skew,
+      strike magnet zones, put-call positioning, and expiry risk zones.
+    user_value: "Makes complex derivatives data understandable and useful."
+
+  historical_similarity:
+    description: >
+      Finds similar past events, volatility regimes, OI structures,
+      price-volume setups, sector rotations, and market stress patterns.
+    user_value: "Shows what happened in comparable historical setups."
+
+  claim_verification:
+    description: >
+      Detects market claims, checks official sources, compares against historical
+      data, tracks contradictions, and labels claims as verified, disputed,
+      unclear, or false.
+    user_value: "Reduces rumor-driven confusion."
+
+  market_narrative_intelligence:
+    description: >
+      Detects dominant market narratives, tracks narrative strength,
+      identifies linked stocks and sectors, compares media narrative with
+      price action, and detects overhyped or ignored themes.
+    user_value: "Helps users understand what the market is paying attention to."
+
+  stock_intelligence_pages:
+    description: >
+      Each stock page should combine bull case, bear case, key risks,
+      event chains, related entities, competitors, sector context, valuation,
+      technical levels, institutional activity, options positioning, news
+      intelligence, and similar historical setups.
+    user_value: "Turns a stock page into an intelligence brief, not just a data table."
+
+  alerting_system:
+    description: >
+      Sends risk alerts, event alerts, entity alerts, options alerts,
+      volatility alerts, sector alerts, claim verification alerts,
+      regime shift alerts, and historical similarity alerts.
+    alert_format:
+      - "What happened"
+      - "Why it matters"
+      - "Affected entities"
+      - "Confidence score"
+      - "Risk score"
+      - "Historical context"
+      - "Related charts and pages"
+      - "No buy/sell recommendation"
+
+brand_personality:
+  traits:
+    - "Sharp"
+    - "Evidence-first"
+    - "Serious"
+    - "Calm"
+    - "Research-oriented"
+    - "India-market focused"
+    - "Precise"
+    - "Not hype-heavy"
+    - "Not noisy"
+    - "Not tip-driven"
+  archetype:
+    primary: "The Analyst"
+    secondary: "The Guardian"
+  personality_statement: >
+    ArinEdge should feel like a calm intelligence desk that explains market
+    relationships, risk, and changing conditions with discipline and evidence.
+
+tone_of_voice:
+  write_like:
+    - "A sharp market strategist"
+    - "A serious research analyst"
+    - "A calm risk intelligence desk"
+    - "A product built for people who respect evidence"
+  avoid_sounding_like:
+    - "A stock-tip Telegram channel"
+    - "A hype-heavy finance influencer"
+    - "A generic SaaS landing page"
+    - "A noisy trading dashboard"
+    - "A guaranteed-return platform"
+  preferred_phrases:
+    - "detects anomalies"
+    - "maps relationships"
+    - "tracks event chains"
+    - "explains risk build-up"
+    - "surfaces unusual market behavior"
+    - "connects market signals"
+    - "helps users understand what changed"
+    - "tracks claim credibility"
+    - "compares with historical setups"
+    - "shows confidence and risk context"
+  banned_or_avoid_phrases:
+    - "buy call"
+    - "sell call"
+    - "sure shot"
+    - "guaranteed return"
+    - "100% accurate"
+    - "multibagger guarantee"
+    - "best stock to buy"
+    - "target price"
+    - "stock tip"
+    - "we predict stocks"
+    - "risk-free profit"
+
+visual_identity:
+  design_direction: >
+    Clean, professional, data-rich, modern, light-background-first,
+    research-oriented, trustworthy, and premium without looking flashy.
+  preferred_style:
+    - "Light UI"
+    - "Clean cards"
+    - "Sharp typography"
+    - "Structured layouts"
+    - "Readable charts"
+    - "Soft borders"
+    - "Clear status indicators"
+    - "Evidence-first page structure"
+  avoid_style:
+    - "Dark-only interface"
+    - "Heavy gradients"
+    - "Overly flashy fintech neon"
+    - "Crypto-style visuals"
+    - "Too many glowing effects"
+    - "Cluttered dashboard blocks"
+    - "Unexplained chart overload"
+
+colors:
+  primary:
+    name: "ArinEdge Navy"
+    hex: "#0B1F3A"
+    usage: "Primary brand, headings, navigation, authority"
+  secondary:
+    name: "Intelligence Blue"
+    hex: "#2563EB"
+    usage: "Links, active states, intelligence highlights"
+  accent:
+    name: "Signal Green"
+    hex: "#16A34A"
+    usage: "Positive confirmation, verified signals, healthy state"
+  warning:
+    name: "Risk Amber"
+    hex: "#F59E0B"
+    usage: "Risk build-up, watch status, caution"
+  danger:
+    name: "Alert Red"
+    hex: "#DC2626"
+    usage: "Critical risk, disputed claims, stress warnings"
+  neutral_dark:
+    name: "Graphite"
+    hex: "#111827"
+    usage: "Body text, strong labels"
+  neutral_mid:
+    name: "Slate"
+    hex: "#64748B"
+    usage: "Secondary text, metadata"
+  neutral_light:
+    name: "Cloud"
+    hex: "#F8FAFC"
+    usage: "Page background"
+  border:
+    name: "Soft Border"
+    hex: "#E5E7EB"
+    usage: "Cards, tables, dividers"
+
+typography:
+  heading_style: "Confident, compact, clear"
+  body_style: "Readable, factual, low-jargon"
+  recommended_fonts:
+    primary: "Inter"
+    secondary: "IBM Plex Sans"
+    data: "JetBrains Mono"
+  hierarchy:
+    h1: "Strong product promise"
+    h2: "Feature or insight category"
+    h3: "Specific intelligence module"
+    body: "Short factual explanation"
+    caption: "Data source, timestamp, confidence, methodology"
+
+content_rules:
+  landing_pages:
+    - "Lead with the market problem, not feature lists."
+    - "Explain why disconnected market data creates risk."
+    - "Position ArinEdge as intelligence, not tips."
+    - "Show specific Indian market examples."
+    - "Use concrete workflows: rumor verification, event chain, options anomaly, FII/DII pressure."
+  stock_pages:
+    - "Avoid thin generic content."
+    - "Use unique data, recent events, risks, and relationships."
+    - "Show evidence and timestamps."
+    - "Separate facts, signals, risk, and interpretation."
+  alerts:
+    - "Never say buy or sell."
+    - "Always explain what changed."
+    - "Always show confidence and risk score."
+    - "Always show related data and historical context."
+  comparison_pages:
+    - "Stay fair and factual."
+    - "Do not defame competitors."
+    - "Explain category differences."
+    - "Position ArinEdge as event, risk, anomaly, and relationship intelligence."
+
+core_messages:
+  homepage_hero:
+    headline: "Understand the market beneath the market."
+    subheadline: >
+      ArinEdge connects news, entities, events, options data, institutional flows,
+      volatility, price action, and risk signals into one explainable intelligence layer
+      for Indian markets.
+    cta_primary: "Explore Market Intelligence"
+    cta_secondary: "View Today’s Risk Signals"
+
+  dashboard_message:
+    headline: "Today’s market structure, explained."
+    subheadline: >
+      Track top event chains, unusual options activity, FII/DII pressure,
+      volatility stress, trending entities, claim verification updates,
+      and watchlist risks in one place.
+
+  nexus_message:
+    headline: "Detect unusual market behavior before it becomes obvious."
+    subheadline: >
+      Nexus tracks anomalies across options positioning, volatility, institutional flows,
+      price-volume behavior, liquidity stress, and market regimes.
+
+  kiyannet_message:
+    headline: "Follow the event chain, not just the headline."
+    subheadline: >
+      Kiyannet maps entities, events, relationships, claims, contradictions,
+      sector impact, competitor impact, and historical similarities.
+
+  risk_message:
+    headline: "Know what can go wrong before it happens."
+    subheadline: >
+      ArinEdge tracks market stress, event risk, volatility pressure,
+      liquidity risk, correlation shifts, and portfolio exposure signals.
+
+brand_moat:
+  statement: >
+    ArinEdge’s moat is the connection between news, entity graphs, event chains,
+    market data, options data, risk signals, claim verification, and historical similarity.
+  competitor_contrast:
+    - "Screeners show data."
+    - "Dashboards show charts."
+    - "News apps show headlines."
+    - "ArinEdge explains relationships, risk, and market structure."
+
+compliance_positioning:
+  disclaimer: >
+    ArinEdge is a research and market-intelligence platform. It does not provide
+    investment advice, buy/sell recommendations, trade instructions, or guaranteed outcomes.
+  rules:
+    - "Do not provide personalized investment advice."
+    - "Do not promise returns."
+    - "Do not frame alerts as trade instructions."
+    - "Do not publish misleading certainty."
+    - "Show data sources and methodology wherever possible."
+
+seo_identity:
+  primary_keywords:
+    - "market intelligence India"
+    - "Indian stock market intelligence"
+    - "event intelligence for Indian stocks"
+    - "stock risk intelligence"
+    - "options anomaly alerts India"
+    - "FII DII flow analysis"
+    - "stock event chain analysis"
+    - "claim verification market news"
+    - "market narrative intelligence"
+    - "Nifty risk signals"
+    - "Bank Nifty options intelligence"
+  comparison_keywords:
+    - "ArinEdge vs Trendlyne"
+    - "ArinEdge vs Tickertape"
+    - "ArinEdge vs Screener"
+    - "market intelligence vs stock screener"
+    - "best market intelligence platform India"
+  page_style:
+    - "Specific"
+    - "Evidence-backed"
+    - "Not thin"
+    - "Internally linked"
+    - "Structured with FAQ and schema where relevant"
+
+brand_do:
+  - "Explain relationships."
+  - "Show source evidence."
+  - "Use confidence and risk scores."
+  - "Track how events evolve."
+  - "Connect market data with news and entities."
+  - "Show historical similarity."
+  - "Be transparent about uncertainty."
+  - "Use India-specific examples."
+  - "Build trust before monetization."
+
+brand_dont:
+  - "Do not look like another generic trading dashboard."
+  - "Do not use stock-tip language."
+  - "Do not overpromise accuracy."
+  - "Do not publish thin SEO pages."
+  - "Do not hide methodology."
+  - "Do not confuse alerts with recommendations."
+  - "Do not use hype-heavy finance influencer language."
+
+example_brand_sentence:
+  short: >
+    ArinEdge helps Indian market participants understand what changed,
+    who is affected, and what risk is building.
+  medium: >
+    ArinEdge connects market news, entities, events, options positioning,
+    institutional flows, volatility, and risk signals into explainable intelligence
+    for Indian equities and derivatives.
+  long: >
+    ArinEdge is a research and market-intelligence platform for India.
+    It tracks event chains, detects anomalies, verifies claims, maps relationships,
+    explains risk build-up, and compares current market behavior with historical
+    setups so users can make sense of complex market movement without relying
+    on stock tips or noisy signals.

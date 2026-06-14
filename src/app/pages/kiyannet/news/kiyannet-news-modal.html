@@ -1,0 +1,45 @@
+<div class="modal fade" id="newsDetailModal" tabindex="-1" aria-labelledby="newsDetailLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="newsDetailLabel">{{ article().title }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        @if (article().image_url) {
+          <img [src]="article().image_url" class="modal-article-img mb-3" [alt]="article().title ?? ''">
+        }
+        <p class="modal-article-description">{{ article().description }}</p>
+
+        <div class="modal-article-meta">
+          @if (article().author) {
+            <div class="meta-item">
+              <i class="fa fa-user me-1"></i>
+              <span>{{ article().author }}</span>
+            </div>
+          }
+          @if (article().source_name) {
+            <div class="meta-item">
+              <i class="fa fa-globe me-1"></i>
+              <span>{{ article().source_name }}</span>
+            </div>
+          }
+          @if (article().published_at) {
+            <div class="meta-item">
+              <i class="fa fa-calendar me-1"></i>
+              <span>{{ article().published_at | date:'fullDate' }}</span>
+            </div>
+          }
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        @if (article().link) {
+          <a [href]="article().link" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            <i class="fa fa-external-link me-1"></i>Read Original
+          </a>
+        }
+      </div>
+    </div>
+  </div>
+</div>

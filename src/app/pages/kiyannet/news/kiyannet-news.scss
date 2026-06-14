@@ -1,0 +1,15 @@
+@use '../../../../styles/variables' as *;
+
+.form-label {
+  font-weight: 500;
+  color: var(--bs-gray-700);
+}
+
+.alert-dismissible {
+  .btn-close {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+}

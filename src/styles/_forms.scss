@@ -1,0 +1,43 @@
+.ae-search {
+  flex: 1;
+  max-width: 720px;
+  height: 42px;
+  background: #F8FAFC;
+  border: 1px solid var(--ae-border);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  color: #94A3B8;
+}
+
+.ae-search input {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  width: 100%;
+  color: var(--ae-text);
+  font-size: 14px;
+}
+
+.ae-form {
+  display: grid;
+  gap: 12px;
+}
+
+.ae-form .form-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ae-muted);
+  font-weight: 800;
+}
+
+.ae-form .form-control,
+.ae-form .form-select {
+  border-radius: 14px;
+  border-color: var(--ae-border);
+  box-shadow: none;
+}
+

@@ -1,0 +1,11 @@
+@use '../../../styles/variables' as *;
+@use '../../../styles/breakpoints' as *;
+
+.strike-price {
+  font-weight: 700;
+  color: var(--secondary);
+}
+
+.strike-primary {
+  color: var(--primary);
+}

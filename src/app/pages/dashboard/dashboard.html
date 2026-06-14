@@ -1,0 +1,103 @@
+<div class="container-fluid px-3 px-md-4 py-3">
+  <div class="page-header d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h5 class="title-lg mb-1">Dashboard</h5>
+      <p class="body-sm text-muted mb-0">Central overview of your trading activity & performance</p>
+    </div>
+    <button class="btn btn-primary btn-sm"><i class="fa fa-refresh me-1"></i>Refresh</button>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-label">Total Trades</div>
+        <div class="stat-value">1,248</div>
+        <div class="stat-change text-up"><i class="fa fa-arrow-up me-1"></i>12% vs prev</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-label">Win Rate</div>
+        <div class="stat-value">62.4%</div>
+        <div class="stat-change text-up"><i class="fa fa-arrow-up me-1"></i>3.2% vs prev</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-label">Active Strategies</div>
+        <div class="stat-value">5</div>
+        <div class="stat-change text-body"><i class="fa fa-cogs me-1"></i>All running</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-label">Portfolio Value</div>
+        <div class="stat-value">$101.2K</div>
+        <div class="stat-change text-up"><i class="fa fa-arrow-up me-1"></i>+$1,250</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-8">
+      <div class="card-coinbase elevated h-100">
+        <h6 class="title-md mb-2"><i class="fa fa-area-chart me-2 text-muted"></i>Portfolio Performance</h6>
+        <div class="chart-placeholder chart-placeholder-md">
+          <i class="fa fa-line-chart fa-3x"></i>
+          <span>Equity curve chart</span>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card-coinbase elevated h-100">
+        <h6 class="title-md mb-2"><i class="fa fa-pie-chart me-2 text-muted"></i>Asset Allocation</h6>
+        <div class="chart-placeholder chart-placeholder-md">
+          <i class="fa fa-pie-chart fa-3x"></i>
+          <span>Allocation chart</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-4">
+      <a routerLink="/kiyannet" class="text-decoration-none">
+        <div class="card-coinbase elevated h-100">
+          <div class="text-center py-4 px-3">
+            <div class="mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; border-radius: 50%; background: rgba(8,33,64,0.08);">
+              <i class="fa fa-dashboard" style="color: #082140;"></i>
+            </div>
+            <h6 class="title-md">Kiyannet</h6>
+            <p class="body-sm text-muted mb-0">AI-powered trading intelligence & market analysis</p>
+          </div>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a routerLink="/backtest" class="text-decoration-none">
+        <div class="card-coinbase elevated h-100">
+          <div class="text-center py-4 px-3">
+            <div class="mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; border-radius: 50%; background: rgba(249,136,34,0.12);">
+              <i class="fa fa-flask" style="color: #F98822;"></i>
+            </div>
+            <h6 class="title-md">Backtest</h6>
+            <p class="body-sm text-muted mb-0">Test strategies against historical market data</p>
+          </div>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a routerLink="/papertrade" class="text-decoration-none">
+        <div class="card-coinbase elevated h-100">
+          <div class="text-center py-4 px-3">
+            <div class="mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; border-radius: 50%; background: rgba(67,199,115,0.12);">
+              <i class="fa fa-credit-card" style="color: #43c773;"></i>
+            </div>
+            <h6 class="title-md">Paper Trade</h6>
+            <p class="body-sm text-muted mb-0">Practice with virtual currency in real market conditions</p>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>

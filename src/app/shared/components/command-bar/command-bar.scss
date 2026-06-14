@@ -1,0 +1,71 @@
+:host {
+  display: block;
+  background: transparent;
+}
+
+.command-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.search-section {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-input,
+.filter-select {
+  width: 100%;
+  padding: 7px 12px;
+  background: #fff;
+  border: 1px solid var(--ae-border);
+  border-radius: 12px;
+  color: var(--ae-text);
+  font-size: 13px;
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: var(--ae-muted);
+}
+
+.search-input:focus,
+.filter-select:focus {
+  border-color: var(--ae-blue);
+}
+
+.filter-section,
+.actions-section {
+  flex-shrink: 0;
+}
+
+.actions-section {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--ae-muted);
+  cursor: pointer;
+}
+
+.action-btn:hover {
+  background: #F8FAFC;
+  color: var(--ae-text);
+}
+
+.action-btn.pipeline-btn:hover {
+  color: var(--ae-blue);
+  background: #EAF2FF;
+}
+

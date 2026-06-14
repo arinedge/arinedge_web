@@ -1,0 +1,22 @@
+.ae-btn-primary {
+  background: var(--ae-blue);
+  color: #fff;
+  border-color: var(--ae-blue);
+}
+
+.ae-btn-primary:hover {
+  background: #005be0;
+  color: #fff;
+  border-color: #005be0;
+}
+
+.ae-icon-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 11px;
+  border: 1px solid var(--ae-border);
+  background: #fff;
+  color: var(--ae-navy);
+}

@@ -1,0 +1,45 @@
+@use 'buttons';
+@use 'cards';
+@use 'forms';
+@use 'badges';
+@use 'tables';
+@use 'variables' as *;
+@use 'breakpoints' as *;
+
+// ─── Preserved legacy dropdown ───
+.dropdown-menu-coinbase {
+  background: #fff;
+  border: 1px solid $hairline;
+  border-radius: $radius-md;
+  box-shadow: $shadow-hover;
+  padding: 0.4rem;
+  min-width: 200px;
+  right: 0;
+  left: auto;
+  max-width: calc(100vw - 2rem);
+
+  .dropdown-item {
+    border-radius: $radius-sm;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: $body;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: $surface-soft;
+      color: $ink;
+    }
+  }
+
+  .dropdown-item-text {
+    font-size: 0.75rem;
+    color: $muted;
+    padding: 0.4rem 0.75rem;
+  }
+
+  .dropdown-divider {
+    border-color: $hairline;
+    margin: 0.3rem 0;
+  }
+}

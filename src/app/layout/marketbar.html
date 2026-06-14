@@ -1,0 +1,79 @@
+<div class="market-bar">
+  <div class="container-fluid px-3 px-md-4">
+    <div class="market-bar-inner">
+      <div class="market-items">
+        <span class="market-item">
+          <span class="market-label">NIFTY 50</span>
+          <span class="market-value" [class.up]="(getIndex('NIFTY_50')?.change || 0) >= 0" [class.down]="(getIndex('NIFTY_50')?.change || 0) < 0">{{ formatPrice(getIndex('NIFTY_50')?.last_price) }}</span>
+          <span class="market-change" [class.up]="(getIndex('NIFTY_50')?.change || 0) >= 0" [class.down]="(getIndex('NIFTY_50')?.change || 0) < 0">{{ formatChange(getIndex('NIFTY_50')?.change) }}</span>
+        </span>
+        <span class="market-divider"></span>
+        <span class="market-item">
+          <span class="market-label">SENSEX</span>
+          <span class="market-value" [class.up]="(getIndex('SENSEX')?.change || 0) >= 0" [class.down]="(getIndex('SENSEX')?.change || 0) < 0">{{ formatPrice(getIndex('SENSEX')?.last_price) }}</span>
+          <span class="market-change" [class.up]="(getIndex('SENSEX')?.change || 0) >= 0" [class.down]="(getIndex('SENSEX')?.change || 0) < 0">{{ formatChange(getIndex('SENSEX')?.change) }}</span>
+        </span>
+        <span class="market-divider"></span>
+        <span class="market-item">
+          <span class="market-label">BANK NIFTY</span>
+          <span class="market-value" [class.up]="(getIndex('BANK_NIFTY')?.change || 0) >= 0" [class.down]="(getIndex('BANK_NIFTY')?.change || 0) < 0">{{ formatPrice(getIndex('BANK_NIFTY')?.last_price) }}</span>
+          <span class="market-change" [class.up]="(getIndex('BANK_NIFTY')?.change || 0) >= 0" [class.down]="(getIndex('BANK_NIFTY')?.change || 0) < 0">{{ formatChange(getIndex('BANK_NIFTY')?.change) }}</span>
+        </span>
+        <span class="market-divider"></span>
+        <span class="market-item">
+          <span class="market-label">INDIA VIX</span>
+          <span class="market-value" [class.up]="(getIndex('INDIA_VIX')?.change || 0) >= 0" [class.down]="(getIndex('INDIA_VIX')?.change || 0) < 0">{{ formatPrice(getIndex('INDIA_VIX')?.last_price) }}</span>
+          <span class="market-change" [class.up]="(getIndex('INDIA_VIX')?.change || 0) >= 0" [class.down]="(getIndex('INDIA_VIX')?.change || 0) < 0">{{ formatChange(getIndex('INDIA_VIX')?.change) }}</span>
+        </span>
+        <div class="marketbar-secondary hide-md-down">
+          <span class="market-divider"></span>
+          <span class="market-item">
+            <span class="market-label">FII FLOW</span>
+            <span class="market-value" [class.up]="fiiNet >= 0" [class.down]="fiiNet < 0">{{ formatCrores(fiiNet) }}</span>
+          </span>
+          <span class="market-divider"></span>
+          <span class="market-item">
+            <span class="market-label">DII FLOW</span>
+            <span class="market-value" [class.up]="diiNet >= 0" [class.down]="diiNet < 0">{{ formatCrores(diiNet) }}</span>
+          </span>
+          <span class="market-divider"></span>
+          <span class="market-item market-item-gauge">
+            <span class="market-label">SENTIMENT</span>
+            <div class="sentiment-gauge">
+              <div class="sentiment-bar">
+                <div class="sentiment-fill" [style.width.%]="sentimentPercent"></div>
+              </div>
+              <span class="sentiment-label" [class.bullish]="sentimentLabel === 'Bullish'" [class.bearish]="sentimentLabel === 'Bearish'">{{ sentimentLabel }}</span>
+            </div>
+          </span>
+          <span class="market-divider"></span>
+          <span class="market-item market-item-gauge">
+            <span class="market-label">STRESS</span>
+            <div class="stress-indicator">
+              <span class="stress-dot" [class.medium]="stressLevel === 'Medium'" [class.high]="stressLevel === 'High'"></span>
+              <div class="stress-scale">
+                <span class="stress-level" *ngFor="let level of stressLevels; let i = index" [class.active]="i < stressIndex"></span>
+              </div>
+              <span class="stress-label">{{ stressLevel }}</span>
+            </div>
+          </span>
+        </div>
+      </div>
+      <div class="market-tools">
+        <span class="market-status" [class.open]="marketOpen" [class.closed]="!marketOpen">
+          <span class="status-dot"></span>
+          {{ nseStatus || marketStatus }}
+        </span>
+        <span class="market-divider-v"></span>
+        <div class="market-clock">
+          <i class="fa fa-clock"></i>
+          <span>{{ currentTime }}</span>
+        </div>
+        @if (lastUpdated) {
+          <span class="market-divider-v"></span>
+          <span class="market-updated">Updated {{ lastUpdated }}</span>
+        }
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,32 @@
+.intelligence-terminal {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 60px);
+  background: #0a0e17;
+  color: #e2e8f0;
+}
+
+.terminal-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.entity-sidebar {
+  width: 300px;
+  min-width: 250px;
+  border-right: 1px solid #1e293b;
+  overflow-y: auto;
+}
+
+.graph-area {
+  flex: 1;
+  position: relative;
+}
+
+.detail-panel {
+  width: 380px;
+  min-width: 320px;
+  border-left: 1px solid #1e293b;
+  overflow-y: auto;
+}

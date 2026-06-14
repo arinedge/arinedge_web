@@ -1,0 +1,16 @@
+@use '../../styles/variables' as *;
+@use '../../styles/breakpoints' as *;
+
+.navbar-toggler {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.navbar-logo {
+  height: 28px;
+  width: auto;
+}
+
+.user-btn {
+  min-height: 44px;
+}

@@ -1,0 +1,84 @@
+@use 'sass:map';
+@use 'variables' as *;
+
+// Coinbase-inspired type scale — Inter weight 400 for display
+$type-scale: (
+  'display-xl': clamp(2rem, 1.55rem + 2vw, 3.5rem),         // 32-56px
+  'display-lg': clamp(1.75rem, 1.45rem + 1.6vw, 2.9rem),    // 28-46px
+  'display-md': clamp(1.5rem, 1.2rem + 1.2vw, 2.35rem),     // 24-38px
+  'display-sm': clamp(1.25rem, 1.05rem + 1vw, 1.9rem),      // 20-30px
+  'title-lg':   clamp(1.1rem, 0.95rem + 0.8vw, 1.6rem),     // 18-26px
+  'title-md':   1rem,   // 16px
+  'title-sm':   1rem,       // 16px
+  'body-md':    0.9375rem,  // 15px
+  'body-strong': 0.9375rem, // 15px
+  'body-sm':    0.8125rem,   // 13px
+  'caption':    0.75rem,  // 12px
+  'caption-strong': 0.6875rem, // 11px
+  'number-display': 0.9375rem,   // 15px
+  'button':     0.9375rem,       // 15px
+  'nav-link':   0.8125rem,   // 13px
+);
+
+@each $token, $size in $type-scale {
+  .text-#{$token} {
+    font-size: $size;
+  }
+}
+
+// Display tokens — weight 400, negative letter-spacing
+h1, .h1, .display-xl {
+  font-size: map.get($type-scale, 'display-xl');
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  font-family: $font-display;
+  color: $ink;
+}
+
+h2, .h2, .display-lg {
+  font-size: map.get($type-scale, 'display-lg');
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  font-family: $font-display;
+  color: $ink;
+}
+
+h3, .h3, .display-md {
+  font-size: map.get($type-scale, 'display-md');
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  font-family: $font-display;
+  color: $ink;
+}
+
+h4, .h4, .display-sm {
+  font-size: map.get($type-scale, 'display-sm');
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  font-family: $font-display;
+  color: $ink;
+}
+
+h5, .h5, .title-lg {
+  font-size: map.get($type-scale, 'title-lg');
+  font-weight: 400;
+  font-family: $font-display;
+  color: $ink;
+}
+
+h6, .h6, .title-md {
+  font-size: map.get($type-scale, 'title-md');
+  font-weight: 600;
+  font-family: $font-body;
+  color: $ink;
+}
+
+p, li, .lead, .body-md {
+  font-size: map.get($type-scale, 'body-md');
+  line-height: 1.45;
+}
+
+.caption, small, .text-caption {
+  font-size: map.get($type-scale, 'caption');
+  line-height: 1.35;
+}

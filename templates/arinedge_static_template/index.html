@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ArinEdge Intelligence Template</title>
+  <meta name="description" content="Static Bootstrap 5 dashboard template for ArinEdge market intelligence pages.">
+  <link rel="icon" href="assets/logo/favicon.ico">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link href="assets/css/arinedge-template.css" rel="stylesheet">
+</head>
+<body>
+  <div class="ae-app">
+    <aside class="ae-sidebar" id="sidebar">
+      <div class="ae-sidebar-brand">
+        <div class="ae-brand-mark"><img src="assets/logo/arinedge-mark.svg" alt="ArinEdge mark"></div>
+        <div>
+          <div class="ae-brand-name">ArinEdge</div>
+          <div class="ae-brand-subtitle">Market Intelligence</div>
+        </div>
+      </div>
+
+      <nav class="ae-nav">
+        <div class="ae-nav-label">Intelligence</div>
+        <a class="active" href="#overview"><i class="fa-solid fa-grid-2"></i><span>Overview</span></a>
+        <a href="#kiyannet"><i class="fa-solid fa-link"></i><span>Kiyannet Events</span></a>
+        <a href="#nexus"><i class="fa-solid fa-bolt"></i><span>Nexus Anomalies</span></a>
+        <a href="#entity"><i class="fa-solid fa-diagram-project"></i><span>Entity Graph</span></a>
+        <a href="#risk"><i class="fa-solid fa-shield-halved"></i><span>Risk System</span></a>
+        <a href="#options"><i class="fa-solid fa-chart-simple"></i><span>Options Positioning</span></a>
+        <a href="#claims"><i class="fa-solid fa-circle-check"></i><span>Claim Verification</span></a>
+
+        <div class="ae-nav-label mt-4">Workspace</div>
+        <a href="#alerts"><i class="fa-solid fa-bell"></i><span>Alerts</span></a>
+        <a href="#stock"><i class="fa-solid fa-building-columns"></i><span>Stock Intelligence</span></a>
+        <a href="#docs"><i class="fa-solid fa-file-lines"></i><span>Template Docs</span></a>
+      </nav>
+    </aside>
+
+    <main class="ae-main">
+      <header class="ae-topbar">
+        <button class="btn btn-sm ae-mobile-menu" id="sidebarToggle"><i class="fa-solid fa-bars"></i></button>
+        <div class="ae-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="search" placeholder="Search entities, events, sectors, claims...">
+        </div>
+        <div class="ae-topbar-actions">
+          <button class="btn btn-sm btn-outline-secondary"><i class="fa-regular fa-circle-question me-1"></i> Help</button>
+          <button class="btn btn-sm ae-btn-primary"><i class="fa-solid fa-plus me-1"></i> New Alert</button>
+          <div class="ae-avatar">AE</div>
+        </div>
+      </header>
+
+      <section class="ae-page" id="overview">
+        <div class="ae-section-head">
+          <div>
+            <p class="ae-eyebrow">Internal static template</p>
+            <h1>Market Intelligence Control Room</h1>
+            <p class="ae-muted">A clean Bootstrap 5 layout for ArinEdge pages: top navbar, side navigation, intelligence cards, ECharts dashboards, tables, and reusable content sections.</p>
+          </div>
+          <div class="ae-status-card">
+            <span class="ae-dot"></span>
+            Live template status
+            <strong>Ready</strong>
+          </div>
+        </div>
+
+        <div class="row g-3 ae-kpi-row">
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="ae-card ae-kpi">
+              <div class="ae-kpi-icon"><i class="fa-solid fa-bolt"></i></div>
+              <div><span>Active anomalies</span><strong>47</strong><small>+12 since market open</small></div>
+            </div>
+          </div>
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="ae-card ae-kpi">
+              <div class="ae-kpi-icon"><i class="fa-solid fa-link"></i></div>
+              <div><span>Event chains</span><strong>18</strong><small>5 high-confidence chains</small></div>
+            </div>
+          </div>
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="ae-card ae-kpi">
+              <div class="ae-kpi-icon"><i class="fa-solid fa-shield-halved"></i></div>
+              <div><span>Market stress</span><strong>62</strong><small>Elevated, not critical</small></div>
+            </div>
+          </div>
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="ae-card ae-kpi">
+              <div class="ae-kpi-icon"><i class="fa-solid fa-check-double"></i></div>
+              <div><span>Claims checked</span><strong>31</strong><small>4 disputed, 2 unclear</small></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3 mt-1">
+          <div class="col-12 col-xl-8">
+            <div class="ae-card ae-chart-card">
+              <div class="ae-card-head"><div><h2>Market stress timeline</h2><p>Dummy ECharts line chart for risk and volatility build-up.</p></div><span class="ae-chip">ECharts</span></div>
+              <div id="stressChart" class="ae-chart"></div>
+            </div>
+          </div>
+          <div class="col-12 col-xl-4">
+            <div class="ae-card ae-chart-card">
+              <div class="ae-card-head"><div><h2>Signal family mix</h2><p>Dummy distribution of current signal families.</p></div></div>
+              <div id="signalPieChart" class="ae-chart"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="ae-page" id="kiyannet">
+        <div class="ae-section-title">
+          <p class="ae-eyebrow">Kiyannet Event Intelligence</p>
+          <h2>From headline to affected entities</h2>
+          <p class="ae-muted">Kiyannet connects news, companies, sectors, government bodies, claims, competitors, and historical outcomes into event chains.</p>
+        </div>
+        <div class="row g-3">
+          <div class="col-12 col-xl-5">
+            <div class="ae-card">
+              <h3>Event chain example</h3>
+              <div class="ae-chain">
+                <div><span>1</span><strong>News appears</strong><small>Ceigall India selected for Punjab battery storage project</small></div>
+                <div><span>2</span><strong>Entities mapped</strong><small>Ceigall India → PSPCL → Punjab → Battery Storage</small></div>
+                <div><span>3</span><strong>Sector context added</strong><small>Infrastructure + energy storage theme</small></div>
+                <div><span>4</span><strong>Risk and similarity checked</strong><small>Compare with past order-win reactions</small></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-xl-7">
+            <div class="ae-card ae-chart-card">
+              <div class="ae-card-head"><div><h2>Entity relationship graph</h2><p>Dummy ECharts graph view for event co-occurrence and relationships.</p></div></div>
+              <div id="entityGraph" class="ae-chart"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="ae-page" id="nexus">
+        <div class="ae-section-title">
+          <p class="ae-eyebrow">Nexus Anomaly Intelligence</p>
+          <h2>Something unusual is happening here</h2>
+          <p class="ae-muted">Nexus should not behave like a buy/sell engine. It should surface abnormal structure in options, flows, volatility, price-volume behavior, and data quality.</p>
+        </div>
+        <div class="ae-card">
+          <div class="table-responsive">
+            <table class="table ae-table align-middle">
+              <thead><tr><th>Signal</th><th>Family</th><th>Severity</th><th>Evidence</th><th>Meaning</th></tr></thead>
+              <tbody>
+                <tr><td>IV spike</td><td>Volatility</td><td><span class="ae-badge alert">Alert</span></td><td>ATM IV +18%, RV flat</td><td>Options are pricing risk before price confirms.</td></tr>
+                <tr><td>PCR extreme</td><td>Options</td><td><span class="ae-badge warning">Warning</span></td><td>PCR OI 0.38 + OI buildup</td><td>Positioning is one-sided and may reverse or accelerate.</td></tr>
+                <tr><td>FII/DII divergence</td><td>Flow</td><td><span class="ae-badge info">Info</span></td><td>FII selling, DII absorbing</td><td>Institutional pressure is split.</td></tr>
+                <tr><td>Entity velocity spike</td><td>News</td><td><span class="ae-badge warning">Warning</span></td><td>Mentions 4.2× baseline</td><td>A narrative is forming around this entity.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="ae-page" id="entity">
+        <div class="ae-section-title">
+          <p class="ae-eyebrow">Entity Intelligence Graph</p>
+          <h2>Relationships, not isolated data points</h2>
+        </div>
+        <div class="row g-3">
+          <div class="col-lg-4"><div class="ae-card ae-feature"><i class="fa-solid fa-network-wired"></i><h3>Company graph</h3><p>Connect companies to sectors, competitors, suppliers, customers, promoters, projects, and regulators.</p></div></div>
+          <div class="col-lg-4"><div class="ae-card ae-feature"><i class="fa-solid fa-arrows-to-dot"></i><h3>Event co-occurrence</h3><p>Detect repeated pairing of entities across news and market events.</p></div></div>
+          <div class="col-lg-4"><div class="ae-card ae-feature"><i class="fa-solid fa-ranking-star"></i><h3>Entity importance</h3><p>Rank entities by mention velocity, market reaction, centrality, and risk weight.</p></div></div>
+        </div>
+      </section>
+
+      <section class="ae-page" id="risk">
+        <div class="ae-section-title">
+          <p class="ae-eyebrow">Risk Intelligence System</p>
+          <h2>Understand what can go wrong before it happens</h2>
+        </div>
+        <div class="row g-3">
+          <div class="col-12 col-xl-5">
+            <div class="ae-card ae-chart-card">
+              <div class="ae-card-head"><div><h2>Risk dimension radar</h2><p>Dummy ECharts radar for risk decomposition.</p></div></div>
+              <div id="riskRadar" class="ae-chart"></div>
+            </div>
+          </div>
+          <div class="col-12 col-xl-7">
+            <div class="ae-card">
+              <h3>Risk system modules</h3>
+              <div class="ae-two-col-list">
+                <span>Market stress index</span><span>Volatility stress score</span><span>Liquidity risk score</span><span>Event risk score</span><span>Correlation risk score</span><span>Gap risk detector</span><span>Circuit filter proximity</span><span>Crash-risk early warning</span><span>Portfolio exposure risk</span><span>Stop-loss cluster estimate</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="ae-page" id="options">
+        <div class="ae-section-title">
+          <p class="ae-eyebrow">Options Positioning Intelligence</p>
+          <h2>Convert option-chain data into readable market structure</h2>
+        </div>
+        <div class="row g-3">
+          <div class="col-12 col-xl-7">
+            <div class="ae-card ae-chart-card">
+              <div class="ae-card-head"><div><h2>OI buildup by strike</h2><p>Dummy bar chart for call/put concentration.</p></div></div>
+              <div id="oiBarChart" class="ae-chart"></div>
+            </div>
+          </div>
+          <div class="col-12 col-xl-5">
+            <div class="ae-card">
+              <h3>Readable outputs</h3>
+              <ul class="ae-check-list">
+                <li>Gamma flip proximity</li><li>Short-gamma risk zones</li><li>Max pain and pin risk</li><li>IV rank and IV percentile</li><li>Skew and expiry pressure</li><li>Strike magnet zones</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="ae-page" id="claims">
+        <div class="ae-section-title">
+          <p class="ae-eyebrow">Claim Verification Engine</p>
+          <h2>Rumor, official clarification, contradiction timeline</h2>
+        </div>
+        <div class="ae-card">
+          <div class="table-responsive">
+            <table class="table ae-table align-middle">
+              <thead><tr><th>Claim</th><th>Status</th><th>Evidence</th><th>Affected market</th><th>Next action</th></tr></thead>
+              <tbody>
+                <tr><td>“RBI sold $12B gold to support rupee”</td><td><span class="ae-badge danger">Disputed</span></td><td>Official clarification contradicts claim</td><td>INR, Gold, Banks</td><td>Attach RBI source + timeline</td></tr>
+                <tr><td>“Defence order pipeline accelerating”</td><td><span class="ae-badge info">Unclear</span></td><td>News volume rising, contracts not confirmed</td><td>Defence stocks</td><td>Watch official filings</td></tr>
+                <tr><td>“FII index futures shorting increased”</td><td><span class="ae-badge success">Verified</span></td><td>NSE FII derivatives data</td><td>Nifty, Bank Nifty</td><td>Track flow persistence</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="ae-page" id="alerts">
+        <div class="ae-section-title">
+          <p class="ae-eyebrow">Alerting System</p>
+          <h2>Explain the signal, not just the trigger</h2>
+        </div>
+        <div class="row g-3">
+          <div class="col-lg-4"><div class="ae-card ae-alert-card"><span>Risk alert</span><h3>Liquidity stress building</h3><p>Bid-ask spread widening and option-chain coverage dropped below normal range.</p></div></div>
+          <div class="col-lg-4"><div class="ae-card ae-alert-card"><span>Event alert</span><h3>Order-win chain accelerating</h3><p>Three related headlines point to the same infrastructure theme.</p></div></div>
+          <div class="col-lg-4"><div class="ae-card ae-alert-card"><span>Claim alert</span><h3>Popular claim disputed</h3><p>News/social claim conflicts with official clarification. Confidence reduced.</p></div></div>
+        </div>
+      </section>
+
+      <section class="ae-page" id="stock">
+        <div class="ae-section-title">
+          <p class="ae-eyebrow">Stock Intelligence Pages</p>
+          <h2>Every stock page should explain the bull case, bear case, context, and risk</h2>
+        </div>
+        <div class="ae-card ae-stock-layout">
+          <div><h3>Stock intelligence modules</h3><p>Use this template area for pages such as SBIN, RELIANCE, TCS, HDFC Bank, or Nifty/Bank Nifty comparison pages.</p></div>
+          <div class="ae-pill-grid">
+            <span>Bull case</span><span>Bear case</span><span>Key risks</span><span>Event chains</span><span>Competitors</span><span>Sector context</span><span>Valuation snapshot</span><span>Technical levels</span><span>Institutional activity</span><span>Options positioning</span><span>News intelligence</span><span>Historical similarity</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="ae-page" id="docs">
+        <div class="ae-section-title">
+          <p class="ae-eyebrow">Included markdown docs</p>
+          <h2>Use this static template as a reusable UI base</h2>
+        </div>
+        <div class="row g-3">
+          <div class="col-lg-3"><div class="ae-card ae-doc-card"><i class="fa-brands fa-readme"></i><h3>README.md</h3><p>How to open and customize the template.</p></div></div>
+          <div class="col-lg-3"><div class="ae-card ae-doc-card"><i class="fa-solid fa-compass-drafting"></i><h3>DESIGN_SYSTEM.md</h3><p>Colors, spacing, cards, nav rules.</p></div></div>
+          <div class="col-lg-3"><div class="ae-card ae-doc-card"><i class="fa-solid fa-sitemap"></i><h3>PAGE_STRUCTURE.md</h3><p>Recommended page sections and components.</p></div></div>
+          <div class="col-lg-3"><div class="ae-card ae-doc-card"><i class="fa-solid fa-code"></i><h3>INTEGRATION_NOTES.md</h3><p>How to move this into Angular/Next.js.</p></div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <script src="assets/js/arinedge-dashboard.js"></script>
+</body>
+</html>
