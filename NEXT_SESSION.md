@@ -11,6 +11,39 @@ Read this file first in the next session. It summarizes what is already built, t
 - The old `claims` UI references have been removed from the active shell/pages.
 - `npm run build` passes.
 
+## Recent Changes Since Last Hand-off
+
+- The routed Options page was rebuilt in `src/app/pages/options/options-page.component.ts/html/scss`.
+- The Options route now renders a nine-tab intelligence workspace:
+  - Chain
+  - OI
+  - Surface
+  - Gamma
+  - Calendar
+  - Flow
+  - Walls
+  - Risk Radar
+  - Strategy Lab
+- The page now starts with an `Options Intelligence Control Deck`:
+  - symbol selector
+  - expiry selector
+  - refresh button
+  - interpreted snapshot metric tiles
+  - helper chips for freshness, wall context, max pain, and PCR balance
+- The Chain tab now has sticky header + sticky strike column, ATM/max-pain/wall markers, OI microbars, search, filters, and side intelligence panels.
+- OI, Surface, Gamma, Calendar, Walls, Risk Radar, and Strategy Lab now use existing API fields plus frontend-derived analytics.
+- The Flow tab is intentionally an empty-state shell because intraday snapshot history is not available in current frontend wiring.
+- Strategy Lab now includes a leg composer, expiry payoff simulation, fit scoring, risk preview, and 36+ strategy templates. It does not place trades.
+- The options chain table was simplified again:
+  - no floating hover action menu remains in the chain rows
+  - CE / Strike / PE stay on a single line
+  - LTP and IV stay compact and readable
+- Strike chart and alert interactions are still available through the modal flow.
+- The options page now blocks pointer events on the background while a chart or alert modal is open, so hidden hover states do not keep changing the page behind the dialog.
+- The modal backdrop is the only interactive layer when `activeModal` is set.
+- The chain row hover flicker issue was addressed by removing the action menu overlay entirely.
+- The live updates bell still opens the right drawer; the chat control remains hidden.
+
 ## Non-Negotiable Rules
 
 - Use a light UI only.
@@ -66,7 +99,14 @@ Read this file first in the next session. It summarizes what is already built, t
 - [src/app/pages/kiyannet/kiyannet-page.component.ts](/Users/madhusha/companies/arinedge/dev/portal/arinedge_web/src/app/pages/kiyannet/kiyannet-page.component.ts)
 - [src/app/pages/nexus/nexus-page.component.ts](/Users/madhusha/companies/arinedge/dev/portal/arinedge_web/src/app/pages/nexus/nexus-page.component.ts)
 - [src/app/pages/options/options-page.component.ts](/Users/madhusha/companies/arinedge/dev/portal/arinedge_web/src/app/pages/options/options-page.component.ts)
+- [src/app/pages/options/options-page.component.html](/Users/madhusha/companies/arinedge/dev/portal/arinedge_web/src/app/pages/options/options-page.component.html)
+- [src/app/pages/options/options-page.component.scss](/Users/madhusha/companies/arinedge/dev/portal/arinedge_web/src/app/pages/options/options-page.component.scss)
 - [src/app/pages/profile/profile-page.component.ts](/Users/madhusha/companies/arinedge/dev/portal/arinedge_web/src/app/pages/profile/profile-page.component.ts)
+
+### Options data files
+
+- [src/app/shared/models/fno.types.ts](/Users/madhusha/companies/arinedge/dev/portal/arinedge_web/src/app/shared/models/fno.types.ts)
+- [src/app/shared/services/fno.service.ts](/Users/madhusha/companies/arinedge/dev/portal/arinedge_web/src/app/shared/services/fno.service.ts)
 
 ### Shared styles
 
@@ -116,6 +156,11 @@ Avoid bringing back the older oversized `ae-section-head` layout unless specific
 - Use AG Grid for dense table views.
 - Keep tables light themed, never dark terminal themed.
 - Keep chart cards and table cards visually compact.
+- Existing charting packages available in the repo:
+  - `echarts`
+  - `ngx-echarts`
+  - `lightweight-charts`
+- The current Options route implementation uses scoped CSS/SVG-style visuals inside the page and does not introduce any new chart dependency.
 
 ## Current Shell Implementation Notes
 
@@ -130,6 +175,35 @@ Avoid bringing back the older oversized `ae-section-head` layout unless specific
 - `src/app/layout/live-updates-panel.component.ts`
   - Right drawer exists for live updates.
   - Items auto-size to content height.
+- `src/app/pages/options/options-page.component.ts`
+  - The route now owns the full Options Intelligence workspace.
+  - Data still comes only from the existing `FnoService`.
+  - Frontend-derived analytics now include:
+    - ATM strike
+    - DTE
+    - PCR and PCR regime
+    - max pain distance
+    - total CE/PE OI
+    - call / put walls
+    - nearest wall above / below spot
+    - OI balance
+    - IV skew and ATM IV
+    - pin risk
+    - wall strength score
+    - breakout pressure proxy
+    - liquidity score
+    - spread percent
+    - freshness state
+    - buildup classification
+    - estimated gamma / delta exposure proxies
+    - strategy fit score
+  - Known backend gaps are surfaced as empty states instead of fake data:
+    - intraday option-chain snapshots
+    - PCR/IV history
+    - IV rank / percentile
+    - margin estimates
+    - event-risk feed
+    - deeper settlement metadata
 
 ## Important Methods / State
 
@@ -152,6 +226,7 @@ Avoid bringing back the older oversized `ae-section-head` layout unless specific
 ## Build Check
 
 - Last known status: `npm run build` passes.
+- Current note: `src/app/pages/options/options-page.component.scss` still emits the warning budget, but it is below the hard error threshold and the build succeeds.
 - If anything changes in shell, styles, or shared templates, rebuild immediately.
 
 ## Next Session Workflow
@@ -161,4 +236,3 @@ Avoid bringing back the older oversized `ae-section-head` layout unless specific
 3. Inspect the current shell files before editing.
 4. Keep changes isolated unless the user explicitly asks for broader redesign.
 5. Re-run `npm run build` after any non-trivial UI change.
-

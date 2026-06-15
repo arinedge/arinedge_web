@@ -9,6 +9,10 @@
 
 .ae-market-strip {
   gap: 4px;
+  flex-wrap: nowrap;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .ae-market-strip::-webkit-scrollbar {
@@ -19,23 +23,26 @@
   position: relative;
   flex: 0 0 auto;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) max-content;
   grid-template-rows: auto auto;
   column-gap: 8px;
-  row-gap: 3px;
+  row-gap: 2px;
   align-items: center;
   min-height: 0;
   padding: 7px 9px 7px 11px;
   font-size: 8.5px;
   font-weight: 750;
   color: var(--ae-text);
-  min-width: 96px;
+  inline-size: clamp(126px, 10vw, 140px);
+  min-width: 126px;
+  max-width: 140px;
   line-height: 1.05;
   border-radius: 10px;
   background: #fff;
   border: 1px solid #e5e7eb;
   box-shadow: none;
   overflow: hidden;
+  font-variant-numeric: tabular-nums;
 }
 
 .ae-market-chip::before {
@@ -64,15 +71,19 @@
   font-weight: 850;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ae-market-chip strong {
   grid-column: 2;
   grid-row: 1;
   color: var(--ae-text);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 850;
   justify-self: end;
+  white-space: nowrap;
 }
 
 .ae-market-chip small {
@@ -87,6 +98,7 @@
   font-weight: 650;
   font-size: 0.7rem;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .ae-market-chip-change.up,

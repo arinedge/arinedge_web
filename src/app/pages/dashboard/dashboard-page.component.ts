@@ -64,7 +64,14 @@ import { MarketDataService } from '../../shared/services/market-data';
           </div>
         </div>
         <div class="table-responsive">
-          <table class="table ae-table align-middle">
+          <table class="table ae-table ae-table-fixed align-middle">
+            <colgroup>
+              <col style="width: 26%" />
+              <col style="width: 18%" />
+              <col style="width: 18%" />
+              <col style="width: 18%" />
+              <col style="width: 20%" />
+            </colgroup>
             <thead>
               <tr>
                 <th>Symbol</th>

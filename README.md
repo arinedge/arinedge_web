@@ -18,7 +18,7 @@ Frontend SPA :4200 / :3000
 |---|---|---|
 | `/` | Dashboard | Market summary, F&O overview, live indices |
 | `/market` | Market | Real-time market data, index snapshots |
-| `/options` | Options | Option chain analysis, Greeks, GEX, max pain |
+| `/options` | Options | Options intelligence workspace: Chain, OI, Surface, Gamma, Calendar, Flow, Walls, Risk Radar, Strategy Lab |
 | `/fno` | F&O | Futures & Options explorer |
 | `/stocks` | Stocks | Stock screener, search, fundamentals |
 | `/stock/:symbol` | Stock Detail | Price charts, financials, ratios, holders |
@@ -41,7 +41,7 @@ Frontend SPA :4200 / :3000
 ## Key Features
 
 - **Live Market Data** — WebSocket connection for real-time index ticks
-- **Option Chain Analysis** — Full chain with OI, volume, IV, Greeks, GEX profile, max pain
+- **Options Intelligence Workspace** — Control deck, upgraded chain, OI concentration, IV surface/skew, gamma/delta exposure proxies, expiry calendar, wall ladder, risk radar, and strategy lab
 - **Stock Explorer** — Search 2100+ NSE equities, interactive price charts (1M-5Y), quarterly/annual financials, balance sheet, cash flow, key ratios, shareholding pattern
 - **News Feed** — Paginated market news with LLM-summarized articles, filterable by source/author/date
 - **Knowledge Graph** — Entity relationship visualization from news extraction pipeline
@@ -51,7 +51,7 @@ Frontend SPA :4200 / :3000
 
 - **Framework:** Angular 21.2 (standalone components)
 - **Styling:** Custom CSS (Coinbase-inspired design system)
-- **Charts:** Lightweight Charts (TradingView), custom D3 visualizations
+- **Charts:** ECharts/`ngx-echarts`, Lightweight Charts (TradingView), route-scoped SVG/CSS visuals where faster to ship
 - **Build:** Angular CLI (Vitest for unit tests)
 - **Deployment:** Docker + nginx (static SPA served via `nginx:alpine`)
 - **Infrastructure:** Docker container on 156.67.27.164:3000
@@ -62,6 +62,33 @@ Frontend SPA :4200 / :3000
 ng serve
 # Opens at http://localhost:4200
 ```
+
+## Options Workspace Notes
+
+- The routed Options implementation lives in:
+  - `src/app/pages/options/options-page.component.ts`
+  - `src/app/pages/options/options-page.component.html`
+  - `src/app/pages/options/options-page.component.scss`
+- Existing frontend/API fields reused on the page:
+  - symbol
+  - expiry
+  - spot / underlying price
+  - strike
+  - CE/PE LTP
+  - CE/PE bid / ask
+  - CE/PE OI
+  - CE/PE OI change
+  - CE/PE volume
+  - CE/PE IV
+  - CE/PE delta / gamma / theta / vega when available
+  - expiry list
+  - DTE
+  - lot size
+- Current empty-state dependencies for deeper analytics:
+  - intraday option-chain snapshots for Flow / PCR path / IV trend / wall history
+  - IV history for IV rank / percentile
+  - margin API for strategy margin and funds-needed panels
+  - event-risk/news calendar integration
 
 ## Build
 

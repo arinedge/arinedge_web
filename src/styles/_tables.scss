@@ -2,6 +2,12 @@
   margin: 0;
 }
 
+.ae-table.ae-table-fixed {
+  table-layout: fixed;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
 .ae-table thead th {
   color: #64748B;
   font-size: 12px;
@@ -15,3 +21,9 @@
   border-color: #EEF2F7;
 }
 
+.ae-table.ae-table-fixed thead th,
+.ae-table.ae-table-fixed td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

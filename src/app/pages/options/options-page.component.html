@@ -1,0 +1,1212 @@
+<div class="ae-options-page">
+  <section class="ae-options-toolbar">
+    <div class="ae-options-toolbar-top ae-options-toolbar-top-compact">
+      <div class="ae-options-toolbar-brand">
+        <div class="ae-section-title mb-0">
+          <p class="ae-eyebrow">Options</p>
+          <h3>Options Intelligence</h3>
+        </div>
+      </div>
+      <div class="ae-options-actions">
+        <select class="form-select ae-options-select" [ngModel]="selectedSymbol()?.id ?? ''" (ngModelChange)="handleSymbolChange($event)">
+          @for (symbol of symbols(); track symbol.id) {
+            <option [value]="symbol.id">{{ symbol.symbol }}</option>
+          }
+        </select>
+        <select class="form-select ae-options-select" [ngModel]="selectedExpiry()?.id ?? ''" (ngModelChange)="handleExpiryChange($event)">
+          @for (expiry of expiries(); track expiry.id) {
+            <option [value]="expiry.id">{{ expiry.expiry_date }}</option>
+          }
+        </select>
+        <button class="btn btn-sm btn-primary" type="button" (click)="refresh()">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="ae-options-meta ae-options-meta-inline">
+      @for (item of controlDeckSummary(); track item.label) {
+        <div class="ae-options-meta-chip">
+          <span>{{ item.label }}</span>
+          <strong>{{ item.value }}</strong>
+        </div>
+      }
+    </div>
+
+    <div class="ae-options-meta ae-options-meta-inline ae-options-meta-inline-secondary">
+      @for (item of controlDeckSignals(); track item.label) {
+        <div class="ae-options-meta-chip">
+          <span>{{ item.label }}</span>
+          <strong>{{ item.value }}</strong>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="ae-options-tabbar">
+    <div class="ae-options-tabbar-top">
+      <div class="ae-options-tabs">
+        @for (tab of tabs; track tab.id) {
+          <button class="ae-options-tab" type="button" [class.active]="activeTab() === tab.id" (click)="setActiveTab(tab.id)">
+            <span>{{ tab.label }}</span>
+          </button>
+        }
+      </div>
+      <div class="ae-options-stepper">
+        <span class="ae-step-btn">Analytics only</span>
+      </div>
+    </div>
+  </section>
+
+  @if (errorMessage()) {
+    <section class="ae-options-side-card ae-options-error-card">
+      <div>
+        <strong>{{ errorMessage() }}</strong>
+        <p class="ae-muted mb-0">Retry to request the latest option chain snapshot.</p>
+      </div>
+      <button class="btn btn-sm btn-primary" type="button" (click)="retry()">Retry</button>
+    </section>
+  }
+
+  @if (activeTab() === 'chain') {
+    <section class="ae-options-main-grid">
+      <article class="ae-options-chain-shell">
+        <div class="ae-options-chain-head">
+          <div>
+            <p class="ae-eyebrow mb-1">Option Chain</p>
+            <h3 class="ae-subtitle">Clean strike view with wall markers and OI bars</h3>
+          </div>
+          <div class="ae-chain-toolbar">
+            <input class="form-control" type="text" placeholder="Jump to strike" [ngModel]="chainSearchDraft()" (ngModelChange)="onChainSearch($event)" />
+            <div class="ae-filter-group">
+              @for (filter of chainFilters; track filter.id) {
+                <button class="btn btn-sm" type="button" [class.btn-primary]="activeChainFilter() === filter.id" [class.btn-outline-secondary]="activeChainFilter() !== filter.id" (click)="setChainFilter(filter.id)">{{ filter.label }}</button>
+              }
+            </div>
+            <div class="ae-filter-group">
+              @for (mode of densityModes; track mode.id) {
+                <button class="btn btn-sm" type="button" [class.btn-primary]="chainDensity() === mode.id" [class.btn-outline-secondary]="chainDensity() !== mode.id" (click)="setChainDensity(mode.id)">{{ mode.label }}</button>
+              }
+            </div>
+            <button class="btn btn-sm btn-outline-secondary" type="button" (click)="centerAtmRow()">Center ATM</button>
+          </div>
+        </div>
+
+        <div class="ae-options-chain-pills">
+          <span class="ae-chain-pill is-call">Calls</span>
+          <span class="ae-chain-pill is-center">Spot {{ formatNumber(underlyingPrice(), 2) }}</span>
+          <span class="ae-chain-pill is-center">ATM {{ formatNumber(positioning().atmStrike, 0) }}</span>
+          <span class="ae-chain-pill is-center">Max Pain {{ formatNumber(positioning().maxPain, 0) }}</span>
+          <span class="ae-chain-pill is-put">Puts</span>
+        </div>
+
+        <div class="ae-options-chain-table-wrap" #chainScroll>
+          <div class="ae-options-chain-row ae-options-chain-header" [class.is-compact]="chainDensity() === 'compact'" [class.is-detailed]="chainDensity() === 'detailed'" [class.is-greeks]="chainDensity() === 'greeks'">
+            @if (showDetailedGreeks()) {
+              <div class="ae-chain-col">Δ</div>
+              <div class="ae-chain-col">Θ</div>
+            }
+            @if (showGreekExtras()) {
+              <div class="ae-chain-col">Γ</div>
+              <div class="ae-chain-col">V</div>
+            }
+            <div class="ae-chain-col">OI</div>
+            <div class="ae-chain-col">Vol</div>
+            <div class="ae-chain-col">IV</div>
+            <div class="ae-chain-col">Bid</div>
+            <div class="ae-chain-col">Ask</div>
+            <div class="ae-chain-col">LTP</div>
+            <div class="ae-chain-col strike sticky">Strike</div>
+            <div class="ae-chain-col">LTP</div>
+            <div class="ae-chain-col">Bid</div>
+            <div class="ae-chain-col">Ask</div>
+            <div class="ae-chain-col">IV</div>
+            <div class="ae-chain-col">Vol</div>
+            <div class="ae-chain-col">OI</div>
+            @if (showDetailedGreeks()) {
+              <div class="ae-chain-col">Δ</div>
+              <div class="ae-chain-col">Θ</div>
+            }
+            @if (showGreekExtras()) {
+              <div class="ae-chain-col">Γ</div>
+              <div class="ae-chain-col">V</div>
+            }
+          </div>
+
+          @if (loading() && !visibleChainRows().length) {
+            <div class="ae-options-chain-empty">
+              <strong>Loading option chain</strong>
+              <span>Building the latest positioning snapshot.</span>
+            </div>
+          } @else if (!visibleChainRows().length) {
+            <div class="ae-options-chain-empty">
+              <strong>No option chain data available for selected expiry.</strong>
+              <span>Try another expiry or refresh the live chain.</span>
+            </div>
+          } @else {
+            @for (row of visibleChainRows(); track trackByStrike($index, row)) {
+              @let callWall = positioning().callWall;
+              @let putWall = positioning().putWall;
+              @let maxPain = positioning().maxPain;
+              <button
+                class="ae-options-chain-row"
+                type="button"
+                [attr.data-strike]="row.strike"
+                [class.is-compact]="chainDensity() === 'compact'"
+                [class.is-detailed]="chainDensity() === 'detailed'"
+                [class.is-greeks]="chainDensity() === 'greeks'"
+                [class.is-atm]="row.isATM"
+                [class.is-focused]="selectedStrike() === row.strike"
+                [class.ae-row-call-wall]="callWall === row.strike"
+                [class.ae-row-put-wall]="putWall === row.strike"
+                [class.ae-row-max-pain]="maxPain === row.strike"
+                (click)="jumpToStrike(row)"
+              >
+                @if (showDetailedGreeks()) {
+                  <div class="ae-chain-col metric ce" [title]="'Call delta'" [class.itm]="row.callItm">
+                    <strong>{{ formatNumber(row.call?.delta ?? null, 2) }}</strong>
+                  </div>
+                  <div class="ae-chain-col metric ce" [title]="'Call theta'" [class.itm]="row.callItm">
+                    <strong>{{ formatNumber(row.call?.theta ?? null, 2) }}</strong>
+                  </div>
+                }
+                @if (showGreekExtras()) {
+                  <div class="ae-chain-col metric ce" [title]="'Call gamma'" [class.itm]="row.callItm">
+                    <strong>{{ formatNumber(row.call?.gamma ?? null, 4) }}</strong>
+                  </div>
+                  <div class="ae-chain-col metric ce" [title]="'Call vega'" [class.itm]="row.callItm">
+                    <strong>{{ formatNumber(row.call?.vega ?? null, 2) }}</strong>
+                  </div>
+                }
+                <div class="ae-chain-col metric ce ae-chain-oi-cell" [class.itm]="row.callItm" [title]="'Call OI ' + formatCompact(row.call?.oi ?? 0)">
+                  <span class="ae-chain-oi-top">
+                    <strong>{{ row.call?.oi == null ? '—' : formatCompact(row.call?.oi ?? 0) }}</strong>
+                    <span class="ae-chain-oi-change" [class.text-success]="(row.call?.oi_change ?? 0) > 0" [class.text-danger]="(row.call?.oi_change ?? 0) < 0" [class.ae-muted-value]="(row.call?.oi_change ?? 0) === 0" [title]="classifyBuildUp(row.call?.oi_change ?? null, row.call?.change ?? null)">
+                      {{ row.call?.oi_change == null ? '—' : signedCompact(row.call?.oi_change ?? 0) }}
+                    </span>
+                  </span>
+                  <span class="ae-chain-bar ae-chain-bar-wide"><span class="ae-chain-fill call" [style.width.%]="((row.call?.oi ?? 0) / maxOi()) * 100"></span></span>
+                </div>
+                <div class="ae-chain-col metric ce" [class.itm]="row.callItm">
+                  <strong>{{ row.call?.volume == null ? '—' : formatCompact(row.call?.volume ?? 0) }}</strong>
+                </div>
+                <div class="ae-chain-col metric ce" [class.itm]="row.callItm" [title]="'Liquidity ' + (getLiquidityScore(row.call?.bid ?? null, row.call?.ask ?? null, row.call?.volume ?? null, row.call?.oi ?? null) | number:'1.0-0')">
+                  <strong>{{ row.call?.iv != null ? (row.call?.iv | number:'1.1-1') + '%' : '—' }}</strong>
+                </div>
+                <div class="ae-chain-col metric ce" [class.itm]="row.callItm">
+                  <strong>{{ formatNumber(row.call?.bid ?? null, 2) }}</strong>
+                </div>
+                <div class="ae-chain-col metric ce" [class.itm]="row.callItm">
+                  <strong>{{ formatNumber(row.call?.ask ?? null, 2) }}</strong>
+                </div>
+                <div class="ae-chain-col metric ce ae-chain-ltp" [class.itm]="row.callItm" [title]="'Spread ' + (hasBidAsk() ? (getSpreadPercent(row.call?.bid ?? null, row.call?.ask ?? null, row.call?.last_price ?? null) | number:'1.1-1') + '%' : 'Unavailable')">
+                  <strong>{{ formatNumber(row.call?.last_price ?? null, 2) }}</strong>
+                </div>
+
+                <div class="ae-chain-col strike sticky ae-strike-cell">
+                  <strong>{{ formatNumber(row.strike, 0) }}</strong>
+                  <div class="ae-chain-badge-row">
+                    @if (row.isATM) {
+                      <span class="badge text-bg-warning">ATM</span>
+                    }
+                    @if (maxPain === row.strike) {
+                      <span class="badge text-bg-secondary">MAX PAIN</span>
+                    }
+                    @if (callWall === row.strike) {
+                      <span class="badge text-bg-primary">CALL WALL</span>
+                    }
+                    @if (putWall === row.strike) {
+                      <span class="badge text-bg-danger">PUT WALL</span>
+                    }
+                  </div>
+                </div>
+
+                <div class="ae-chain-col metric pe ae-chain-ltp" [class.itm]="row.putItm" [title]="'Spread ' + (hasBidAsk() ? (getSpreadPercent(row.put?.bid ?? null, row.put?.ask ?? null, row.put?.last_price ?? null) | number:'1.1-1') + '%' : 'Unavailable')">
+                  <strong>{{ formatNumber(row.put?.last_price ?? null, 2) }}</strong>
+                </div>
+                <div class="ae-chain-col metric pe" [class.itm]="row.putItm">
+                  <strong>{{ formatNumber(row.put?.bid ?? null, 2) }}</strong>
+                </div>
+                <div class="ae-chain-col metric pe" [class.itm]="row.putItm">
+                  <strong>{{ formatNumber(row.put?.ask ?? null, 2) }}</strong>
+                </div>
+                <div class="ae-chain-col metric pe" [class.itm]="row.putItm" [title]="'Liquidity ' + (getLiquidityScore(row.put?.bid ?? null, row.put?.ask ?? null, row.put?.volume ?? null, row.put?.oi ?? null) | number:'1.0-0')">
+                  <strong>{{ row.put?.iv != null ? (row.put?.iv | number:'1.1-1') + '%' : '—' }}</strong>
+                </div>
+                <div class="ae-chain-col metric pe" [class.itm]="row.putItm">
+                  <strong>{{ row.put?.volume == null ? '—' : formatCompact(row.put?.volume ?? 0) }}</strong>
+                </div>
+                <div class="ae-chain-col metric pe ae-chain-oi-cell" [class.itm]="row.putItm" [title]="'Put OI ' + formatCompact(row.put?.oi ?? 0)">
+                  <span class="ae-chain-oi-top">
+                    <strong>{{ row.put?.oi == null ? '—' : formatCompact(row.put?.oi ?? 0) }}</strong>
+                    <span class="ae-chain-oi-change" [class.text-success]="(row.put?.oi_change ?? 0) > 0" [class.text-danger]="(row.put?.oi_change ?? 0) < 0" [class.ae-muted-value]="(row.put?.oi_change ?? 0) === 0" [title]="classifyBuildUp(row.put?.oi_change ?? null, row.put?.change ?? null)">
+                      {{ row.put?.oi_change == null ? '—' : signedCompact(row.put?.oi_change ?? 0) }}
+                    </span>
+                  </span>
+                  <span class="ae-chain-bar ae-chain-bar-wide"><span class="ae-chain-fill put" [style.width.%]="((row.put?.oi ?? 0) / maxOi()) * 100"></span></span>
+                </div>
+                @if (showDetailedGreeks()) {
+                  <div class="ae-chain-col metric pe" [title]="'Put delta'" [class.itm]="row.putItm">
+                    <strong>{{ formatNumber(row.put?.delta ?? null, 2) }}</strong>
+                  </div>
+                  <div class="ae-chain-col metric pe" [title]="'Put theta'" [class.itm]="row.putItm">
+                    <strong>{{ formatNumber(row.put?.theta ?? null, 2) }}</strong>
+                  </div>
+                }
+                @if (showGreekExtras()) {
+                  <div class="ae-chain-col metric pe" [title]="'Put gamma'" [class.itm]="row.putItm">
+                    <strong>{{ formatNumber(row.put?.gamma ?? null, 4) }}</strong>
+                  </div>
+                  <div class="ae-chain-col metric pe" [title]="'Put vega'" [class.itm]="row.putItm">
+                    <strong>{{ formatNumber(row.put?.vega ?? null, 2) }}</strong>
+                  </div>
+                }
+              </button>
+            }
+          }
+        </div>
+      </article>
+
+      <aside class="ae-options-side-stack">
+        <article class="ae-options-side-card">
+          <div class="ae-options-side-head">
+            <p class="ae-eyebrow mb-1">Positioning Intelligence</p>
+            <h3 class="ae-subtitle">Key positioning levels</h3>
+          </div>
+          <div class="ae-options-mini-list">
+            @for (item of positioningItems(); track item.label) {
+              <div class="ae-options-mini-item">
+                <div>
+                  <span>{{ item.label }}</span>
+                  @if (item.note) {
+                    <small class="ae-muted d-block">{{ item.note }}</small>
+                  }
+                </div>
+                <strong>{{ item.value }}</strong>
+              </div>
+            }
+          </div>
+        </article>
+
+        <article class="ae-options-side-card">
+          <div class="ae-options-side-head">
+            <p class="ae-eyebrow mb-1">Quant Cues</p>
+            <h3 class="ae-subtitle">Read the structure, not just the price</h3>
+          </div>
+          <div class="ae-options-mini-list compact">
+            @for (item of quantCues(); track item.label) {
+              <div class="ae-options-mini-item">
+                <div>
+                  <span>{{ item.label }}</span>
+                  @if (item.note) {
+                    <small class="ae-muted d-block">{{ item.note }}</small>
+                  }
+                </div>
+                <strong>{{ item.value }}</strong>
+              </div>
+            }
+          </div>
+        </article>
+      </aside>
+    </section>
+  }
+
+  @if (activeTab() === 'oi') {
+    <section class="ae-options-two-col">
+      <div class="ae-options-side-stack">
+        <article class="ae-options-chart-card">
+          <div class="ae-options-chart-head">
+            <div>
+              <p class="ae-eyebrow mb-1">Current OI by Strike</p>
+              <h3 class="ae-subtitle">Call and put OI</h3>
+            </div>
+          </div>
+          <div class="ae-options-chart ae-echart" echarts [options]="oiChartOptions()" [autoResize]="true"></div>
+        </article>
+
+        <article class="ae-options-chart-card">
+          <div class="ae-options-chart-head">
+            <div>
+              <p class="ae-eyebrow mb-1">Change in OI by Strike</p>
+              <h3 class="ae-subtitle">Call and put OI change</h3>
+            </div>
+          </div>
+          <div class="ae-options-chart ae-echart" echarts [options]="oiChangeChartOptions()" [autoResize]="true"></div>
+        </article>
+      </div>
+
+      <article class="ae-options-side-card">
+        <div class="ae-options-side-head">
+          <p class="ae-eyebrow mb-1">Key OI Levels</p>
+          <h3 class="ae-subtitle">Small summary only</h3>
+        </div>
+        <div class="ae-options-mini-list">
+          @for (item of oiSummaryItems(); track item.label) {
+            <div class="ae-options-mini-item">
+              <span>{{ item.label }}</span>
+              <strong>{{ item.value }}</strong>
+            </div>
+          }
+        </div>
+      </article>
+    </section>
+
+    <article class="ae-options-alt-card">
+      <div class="ae-options-subcard">
+        <div class="ae-options-chart-head">
+          <div>
+            <p class="ae-eyebrow mb-1">Top OI Movers</p>
+            <h3 class="ae-subtitle">Strike-level change table</h3>
+          </div>
+        </div>
+        <div class="ae-data-table">
+          <div class="ae-data-table-head">
+            <span>Strike</span>
+            <span>Side</span>
+            <span>OI Change</span>
+            <span>Volume</span>
+            <span>IV</span>
+            <span>Interpretation</span>
+          </div>
+          @for (mover of topOiMovers(); track mover.side + mover.strike) {
+            <div class="ae-data-table-row">
+              <span>{{ formatNumber(mover.strike, 0) }}</span>
+              <span>{{ mover.side }}</span>
+              <span>{{ signedCompact(mover.oiChange) }}</span>
+              <span>{{ formatCompact(mover.volume) }}</span>
+              <span>{{ mover.iv != null ? mover.iv.toFixed(1) + '%' : 'IV n/a' }}</span>
+              <span>{{ mover.interpretation }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </article>
+  }
+
+  @if (activeTab() === 'surface') {
+    <section class="ae-options-two-col">
+      <article class="ae-options-chart-card">
+        <div class="ae-options-chart-head">
+          <div>
+            <p class="ae-eyebrow mb-1">IV Smile</p>
+            <h3 class="ae-subtitle">Current expiry IV by strike</h3>
+          </div>
+        </div>
+        @if (!hasIv()) {
+          <div class="ae-empty-state">
+            <strong>IV data unavailable.</strong>
+            <span>Current chain payload does not include usable IV for this symbol/expiry.</span>
+          </div>
+        } @else {
+          <div class="ae-options-chart ae-echart" echarts [options]="ivSmileChartOptions()" [autoResize]="true"></div>
+        }
+      </article>
+
+      <article class="ae-options-side-card">
+        <div class="ae-options-side-head">
+          <p class="ae-eyebrow mb-1">IV Diagnostics</p>
+          <h3 class="ae-subtitle">ATM and skew</h3>
+        </div>
+        <div class="ae-options-mini-list">
+          <div class="ae-options-mini-item">
+            <span>ATM IV</span>
+            <strong>{{ positioning().atmIv != null ? positioning().atmIv!.toFixed(1) + '%' : 'Unavailable' }}</strong>
+          </div>
+          <div class="ae-options-mini-item">
+            <span>Put wing IV</span>
+            <strong>{{ positioning().ivSkew != null ? (positioning().ivSkew! > 0 ? 'Higher' : 'Lower') : 'Unavailable' }}</strong>
+          </div>
+          <div class="ae-options-mini-item">
+            <span>Call wing IV</span>
+            <strong>{{ positioning().ivSkew != null ? (positioning().ivSkew! < 0 ? 'Higher' : 'Lower') : 'Unavailable' }}</strong>
+          </div>
+          <div class="ae-options-mini-item">
+            <span>Skew value</span>
+            <strong>{{ positioning().ivSkew != null ? positioning().ivSkew!.toFixed(1) + ' pts' : 'Unavailable' }}</strong>
+          </div>
+          <div class="ae-options-mini-item">
+            <span>Skew direction</span>
+            <strong>{{ positioning().ivSkew != null ? describeSkew(positioning().ivSkew ?? 0) : 'Unavailable' }}</strong>
+          </div>
+          <div class="ae-options-mini-item">
+            <span>IV pressure</span>
+            <strong>{{ (positioning().atmIv ?? 0) > 28 ? 'Elevated' : (positioning().atmIv ?? 0) > 18 ? 'Rising' : 'Compressed' }}</strong>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <article class="ae-options-chart-card">
+      <div class="ae-options-chart-head">
+        <div>
+          <p class="ae-eyebrow mb-1">Strike × Expiry IV Heatmap</p>
+          <h3 class="ae-subtitle">Heatmap built only from loaded expiries</h3>
+        </div>
+      </div>
+      @if (!hasIv()) {
+        <div class="ae-empty-state">
+          <strong>Current surface only.</strong>
+          <span>IV Rank and history require additional snapshot storage.</span>
+        </div>
+      } @else {
+        <div class="ae-surface-grid">
+          @for (snapshot of calendarView(); track snapshot.expiry.id) {
+            <div class="ae-surface-row">
+              <div class="ae-surface-expiry">
+                <strong>{{ snapshot.expiry.expiry_date }}</strong>
+                <small>{{ getDte(snapshot.expiry) }}D</small>
+              </div>
+              <div class="ae-surface-cells">
+                @for (row of snapshot.rows.slice(0, 12); track row.strike) {
+                  @let atm = getSnapshotAtmStrike(snapshot);
+                  <div class="ae-surface-cell" [class.is-selected]="row.strike === atm">
+                    <span>{{ formatNumber(row.strike, 0) }}</span>
+                    <strong>{{ getAtmIv([row], row.strike) != null ? getAtmIv([row], row.strike)!.toFixed(1) + '%' : '--' }}</strong>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+      <div class="ae-empty-callout">
+        <strong>Event risk check</strong>
+        <span>RBI policy, Budget, election result, major earnings, and global Fed events require event/news integration.</span>
+      </div>
+    </article>
+  }
+
+  @if (activeTab() === 'gamma') {
+    <section class="ae-options-two-col">
+      <article class="ae-options-chart-card">
+        <div class="ae-options-chart-head">
+          <div>
+            <p class="ae-eyebrow mb-1">Gamma Exposure by Strike</p>
+            <h3 class="ae-subtitle">Estimated proxy from available Greeks</h3>
+          </div>
+        </div>
+        @if (!hasGammaValues()) {
+          <div class="ae-empty-state">
+            <strong>Gamma analytics require live Greeks data.</strong>
+            <span>Current option chain does not include gamma values.</span>
+          </div>
+        } @else {
+          <div class="ae-options-chart ae-echart" echarts [options]="gammaChartOptions()" [autoResize]="true"></div>
+        }
+      </article>
+
+      <article class="ae-options-side-card">
+        <div class="ae-options-side-head">
+          <p class="ae-eyebrow mb-1">Net Greeks Summary</p>
+          <h3 class="ae-subtitle">Current live contract totals</h3>
+        </div>
+        <div class="ae-options-mini-list">
+          <div class="ae-options-mini-item">
+            <span>Delta</span>
+            <strong>{{ netGreeksSummary().delta != null ? formatSignedMetric(netGreeksSummary().delta ?? 0) : '—' }}</strong>
+          </div>
+          <div class="ae-options-mini-item">
+            <span>Gamma</span>
+            <strong>{{ netGreeksSummary().gamma != null ? formatSignedMetric(netGreeksSummary().gamma ?? 0) : '—' }}</strong>
+          </div>
+          <div class="ae-options-mini-item">
+            <span>Theta</span>
+            <strong>{{ netGreeksSummary().theta != null ? formatSignedMetric(netGreeksSummary().theta ?? 0) : '—' }}</strong>
+          </div>
+          <div class="ae-options-mini-item">
+            <span>Vega</span>
+            <strong>{{ netGreeksSummary().vega != null ? formatSignedMetric(netGreeksSummary().vega ?? 0) : '—' }}</strong>
+          </div>
+          <div class="ae-options-mini-item">
+            <span>Margin</span>
+            <strong>Margin unavailable</strong>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <article class="ae-options-side-card">
+      <div class="ae-options-side-head">
+        <p class="ae-eyebrow mb-1">Dealer Pressure Notes</p>
+        <h3 class="ae-subtitle">Estimated / proxy only</h3>
+      </div>
+      <div class="ae-options-mini-list compact">
+        <div class="ae-options-mini-item">
+          <span>Pin zone</span>
+          <strong>{{ positioning().pinRisk >= 70 ? 'Near ATM' : 'Loose' }}</strong>
+        </div>
+        <div class="ae-options-mini-item">
+          <span>Acceleration zone</span>
+          <strong>{{ positioning().nearestResistance != null ? 'Above ' + formatNumber(positioning().nearestResistance, 0) : '—' }}</strong>
+        </div>
+        <div class="ae-options-mini-item">
+          <span>Support gamma zone</span>
+          <strong>{{ formatNumber(positioning().nearestSupport, 0) }}</strong>
+        </div>
+        <div class="ae-options-mini-item">
+          <span>Resistance gamma zone</span>
+          <strong>{{ formatNumber(positioning().nearestResistance, 0) }}</strong>
+        </div>
+        <div class="ae-empty-callout">
+          <strong>Estimated only</strong>
+          <span>Based on available Greeks. This does not claim exact dealer positioning.</span>
+        </div>
+      </div>
+    </article>
+  }
+
+  @if (activeTab() === 'calendar') {
+    <section class="ae-options-two-col">
+      <article class="ae-options-chart-card">
+        <div class="ae-options-chart-head">
+          <div>
+            <p class="ae-eyebrow mb-1">Expiry Stack</p>
+            <h3 class="ae-subtitle">Compare loaded expiries</h3>
+          </div>
+        </div>
+        @if (calendarLoading()) {
+          <div class="ae-empty-state">
+            <strong>Loading expiry stack</strong>
+            <span>Comparing the currently available expiries.</span>
+          </div>
+        } @else {
+          <div class="ae-expiry-stack">
+            @for (snapshot of calendarView(); track snapshot.expiry.id) {
+              <article class="ae-expiry-card" [class.is-selected]="snapshot.isSelected">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                  <div>
+                    <strong>{{ snapshot.expiry.expiry_date }}</strong>
+                    <small class="d-block ae-muted">{{ getDte(snapshot.expiry) }}D</small>
+                  </div>
+                  <span class="badge text-bg-light">{{ snapshot.badge }}</span>
+                </div>
+                <div class="ae-expiry-stats">
+                  <span>Total OI <strong>{{ formatCompact(snapshot.totalOi) }}</strong></span>
+                  <span>PCR <strong>{{ snapshot.pcr ? snapshot.pcr.toFixed(2) : '--' }}</strong></span>
+                  <span>Max pain <strong>{{ formatNumber(snapshot.maxPain, 0) }}</strong></span>
+                  <span>ATM IV <strong>{{ snapshot.atmIv != null ? snapshot.atmIv.toFixed(1) + '%' : 'IV n/a' }}</strong></span>
+                  <span>Liquidity <strong>{{ snapshot.liquidityScore | number:'1.0-0' }}</strong></span>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </article>
+
+      <article class="ae-options-side-card">
+        <div class="ae-options-side-head">
+          <p class="ae-eyebrow mb-1">Expiry Risk Panel</p>
+          <h3 class="ae-subtitle">Calendar structure notes</h3>
+        </div>
+        <div class="ae-options-mini-list">
+          <div class="ae-options-mini-item">
+            <span>Near expiry decay risk</span>
+            <strong>{{ selectedExpiryDte() <= 3 ? 'High' : 'Moderate' }}</strong>
+          </div>
+          <div class="ae-options-mini-item">
+            <span>Weekly expiry pin risk</span>
+            <strong>{{ selectedExpiry()?.weekly ? toRiskLevel(positioning().pinRisk) : 'Lower' }}</strong>
+          </div>
+          <div class="ae-options-mini-item">
+            <span>Monthly expiry liquidity</span>
+            <strong>{{ calendarView()[1]?.liquidityScore ? (calendarView()[1].liquidityScore | number:'1.0-0') : 'Unavailable' }}</strong>
+          </div>
+          <div class="ae-options-mini-item">
+            <span>Event overlap</span>
+            <strong>Unavailable</strong>
+          </div>
+          <div class="ae-options-mini-item">
+            <span>Physical settlement</span>
+            <strong>{{ selectedSymbol()?.asset_type === 'OPTSTK' ? 'Watch near expiry' : 'Index option' }}</strong>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <article class="ae-options-chart-card">
+      <div class="ae-options-chart-head">
+        <div>
+          <p class="ae-eyebrow mb-1">Term Structure</p>
+          <h3 class="ae-subtitle">ATM IV, OI, and PCR across loaded expiries</h3>
+        </div>
+      </div>
+      @if (calendarView().length <= 1) {
+        <div class="ae-empty-state">
+          <strong>Load more expiries to compare calendar structure.</strong>
+          <span>Only one expiry snapshot is currently available on this page.</span>
+        </div>
+      } @else {
+        <div class="ae-term-structure">
+          @for (snapshot of calendarView(); track snapshot.expiry.id) {
+            <div class="ae-term-card">
+              <span>{{ snapshot.expiry.expiry_date }}</span>
+              <strong>{{ snapshot.atmIv != null ? snapshot.atmIv.toFixed(1) + '%' : 'IV n/a' }}</strong>
+              <small>OI {{ formatCompact(snapshot.totalOi) }} · PCR {{ snapshot.pcr ? snapshot.pcr.toFixed(2) : '--' }}</small>
+            </div>
+          }
+        </div>
+      }
+    </article>
+  }
+
+  @if (activeTab() === 'flow') {
+    <section class="ae-options-two-col">
+      <article class="ae-options-chart-card">
+        <div class="ae-options-chart-head">
+          <div>
+            <p class="ae-eyebrow mb-1">Intraday Flow</p>
+            <h3 class="ae-subtitle">Snapshot-history dependency</h3>
+          </div>
+        </div>
+        <div class="ae-empty-state">
+          <strong>Flow requires periodic option-chain snapshots.</strong>
+          <span>Start storing snapshots every 1–5 minutes during market hours.</span>
+        </div>
+      </article>
+
+      <article class="ae-options-side-card">
+        <div class="ae-options-side-head">
+          <p class="ae-eyebrow mb-1">Buildup Classification</p>
+          <h3 class="ae-subtitle">Current chain-only proxy</h3>
+        </div>
+        <div class="ae-options-mini-list compact">
+          @for (mover of topOiMovers().slice(0, 8); track mover.side + mover.strike) {
+            <div class="ae-options-mini-item">
+              <div>
+                <span>{{ mover.side }} {{ formatNumber(mover.strike, 0) }}</span>
+                <small class="ae-muted d-block">{{ signedCompact(mover.oiChange) }} · {{ formatCompact(mover.volume) }}</small>
+              </div>
+              <strong>{{ mover.interpretation }}</strong>
+            </div>
+          }
+        </div>
+      </article>
+    </section>
+
+    <article class="ae-options-alt-card">
+      <div class="ae-options-subcard">
+        <div class="ae-options-side-head">
+          <p class="ae-eyebrow mb-1">Volume Shock Table</p>
+          <h3 class="ae-subtitle">Current-session proxy without historical averages</h3>
+        </div>
+        <div class="ae-data-table">
+          <div class="ae-data-table-head">
+            <span>Strike</span>
+            <span>Side</span>
+            <span>Volume</span>
+            <span>OI Change</span>
+            <span>IV Change</span>
+            <span>Interpretation</span>
+          </div>
+          @for (mover of topOiMovers(); track mover.side + mover.strike) {
+            <div class="ae-data-table-row">
+              <span>{{ formatNumber(mover.strike, 0) }}</span>
+              <span>{{ mover.side }}</span>
+              <span>{{ formatCompact(mover.volume) }}</span>
+              <span>{{ signedCompact(mover.oiChange) }}</span>
+              <span>Requires history</span>
+              <span>{{ mover.interpretation }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </article>
+  }
+
+  @if (activeTab() === 'walls') {
+    <section class="ae-options-two-col">
+      <article class="ae-options-chart-card">
+        <div class="ae-options-chart-head">
+          <div>
+            <p class="ae-eyebrow mb-1">Support/Resistance Wall Ladder</p>
+            <h3 class="ae-subtitle">Current support and resistance from live OI</h3>
+          </div>
+        </div>
+        <div class="ae-wall-ladder">
+          <div class="ae-wall-column">
+            <span class="ae-wall-column-title">Put support walls</span>
+            @for (wall of supportWalls(); track wall.side + wall.strike) {
+              <article class="ae-wall-card">
+                <strong>{{ formatNumber(wall.strike, 0) }}</strong>
+                <small>{{ wall.status }} · {{ wall.strength }} score</small>
+                <span>OI {{ formatCompact(wall.oi) }} · Chg {{ signedCompact(wall.oiChange) }}</span>
+              </article>
+            }
+          </div>
+          <div class="ae-wall-spot">
+            <span>Spot</span>
+            <strong>{{ formatNumber(underlyingPrice(), 2) }}</strong>
+            <small>Max pain {{ formatNumber(positioning().maxPain, 0) }}</small>
+          </div>
+          <div class="ae-wall-column">
+            <span class="ae-wall-column-title">Call resistance walls</span>
+            @for (wall of resistanceWalls(); track wall.side + wall.strike) {
+              <article class="ae-wall-card">
+                <strong>{{ formatNumber(wall.strike, 0) }}</strong>
+                <small>{{ wall.status }} · {{ wall.strength }} score</small>
+                <span>OI {{ formatCompact(wall.oi) }} · Chg {{ signedCompact(wall.oiChange) }}</span>
+              </article>
+            }
+          </div>
+        </div>
+      </article>
+
+      <article class="ae-options-side-card">
+        <div class="ae-options-side-head">
+          <p class="ae-eyebrow mb-1">Wall Insights</p>
+          <h3 class="ae-subtitle">Current structure around spot</h3>
+        </div>
+        <div class="ae-options-mini-list">
+          <div class="ae-options-mini-item">
+            <span>Nearest support</span>
+            <strong>{{ formatNumber(positioning().nearestSupport, 0) }}</strong>
+          </div>
+          <div class="ae-options-mini-item">
+            <span>Nearest resistance</span>
+            <strong>{{ formatNumber(positioning().nearestResistance, 0) }}</strong>
+          </div>
+          <div class="ae-options-mini-item">
+            <span>Strongest call wall</span>
+            <strong>{{ formatNumber(positioning().callWall, 0) }}</strong>
+          </div>
+          <div class="ae-options-mini-item">
+            <span>Strongest put wall</span>
+            <strong>{{ formatNumber(positioning().putWall, 0) }}</strong>
+          </div>
+          <div class="ae-options-mini-item">
+            <span>Squeeze trigger above</span>
+            <strong>{{ formatNumber(positioning().nearestResistance, 0) }}</strong>
+          </div>
+          <div class="ae-options-mini-item">
+            <span>Breakdown trigger below</span>
+            <strong>{{ formatNumber(positioning().nearestSupport, 0) }}</strong>
+          </div>
+          <div class="ae-options-mini-item">
+            <span>Pinning zone</span>
+            <strong>{{ positioning().pinRisk >= 70 ? 'Active' : 'Loose' }}</strong>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <article class="ae-options-alt-card">
+      <div class="ae-options-subcard">
+        <div class="ae-options-side-head">
+          <p class="ae-eyebrow mb-1">Wall Strength Scores</p>
+          <h3 class="ae-subtitle">Scored from OI, OI change, volume, distance, and liquidity</h3>
+        </div>
+        <div class="ae-data-table">
+          <div class="ae-data-table-head">
+            <span>Strike</span>
+            <span>Side</span>
+            <span>Distance</span>
+            <span>Strength</span>
+            <span>Status</span>
+            <span>Notes</span>
+          </div>
+          @for (wall of wallLevels(); track wall.side + wall.strike) {
+            <div class="ae-data-table-row">
+              <span>{{ formatNumber(wall.strike, 0) }}</span>
+              <span>{{ wall.side }}</span>
+              <span>{{ signedNumber(wall.distance, 0) }}</span>
+              <span>{{ wall.strength }}</span>
+              <span>{{ wall.status }}</span>
+              <span>Wall Strength Score only, not a prediction.</span>
+            </div>
+          }
+        </div>
+        <div class="ae-empty-callout">
+          <strong>Wall history unavailable</strong>
+          <span>Historical wall breaches require intraday snapshot storage.</span>
+        </div>
+      </div>
+    </article>
+  }
+
+  @if (activeTab() === 'risk') {
+    <section class="ae-options-two-col">
+      <article class="ae-options-chart-card">
+        <div class="ae-options-chart-head">
+          <div>
+            <p class="ae-eyebrow mb-1">Risk Score Cards</p>
+            <h3 class="ae-subtitle">Analytics only, not investment advice</h3>
+          </div>
+        </div>
+        <div class="ae-risk-grid">
+          @for (card of riskCards(); track card.title) {
+            <article class="ae-risk-card">
+              <span>{{ card.title }}</span>
+              <strong>{{ card.score }}</strong>
+              <small>{{ card.reason }}</small>
+              <div class="ae-risk-meta">Data used: {{ card.dataUsed }}</div>
+              <div class="ae-risk-meta">Watch: {{ card.watch }}</div>
+            </article>
+          }
+        </div>
+      </article>
+
+      <article class="ae-options-side-card">
+        <div class="ae-options-side-head">
+          <p class="ae-eyebrow mb-1">Warnings</p>
+          <h3 class="ae-subtitle">India-specific risk notes</h3>
+        </div>
+        <div class="ae-options-mini-list compact">
+          <div class="ae-options-mini-item"><span>Weekly expiry compression</span><strong>{{ selectedExpiry()?.weekly ? 'Watch zone' : 'Lower' }}</strong></div>
+          <div class="ae-options-mini-item"><span>Wide spreads</span><strong>{{ positioning().wideSpreadCount }} observed</strong></div>
+          <div class="ae-options-mini-item"><span>Illiquid stock options</span><strong>{{ selectedSymbol()?.asset_type === 'OPTSTK' ? 'Watch zone' : 'Index option' }}</strong></div>
+          <div class="ae-options-mini-item"><span>Physical settlement</span><strong>{{ selectedSymbol()?.asset_type === 'OPTSTK' ? 'Near expiry warning' : 'Not applicable' }}</strong></div>
+          <div class="ae-options-mini-item"><span>Margin refresh</span><strong>Required before execution</strong></div>
+          <div class="ae-options-mini-item"><span>Event-day volatility</span><strong>Unavailable</strong></div>
+          <div class="ae-options-mini-item"><span>Gap risk</span><strong>Watch global events</strong></div>
+        </div>
+      </article>
+    </section>
+
+    <article class="ae-options-chart-card">
+      <div class="ae-options-chart-head">
+        <div>
+          <p class="ae-eyebrow mb-1">Scenario Heatmap</p>
+          <h3 class="ae-subtitle">Where the current structure looks vulnerable</h3>
+        </div>
+      </div>
+      <div class="ae-scenario-grid">
+        <div class="ae-scenario-header">
+          <span></span>
+          <span>Spot -2%</span>
+          <span>Spot -1%</span>
+          <span>Spot flat</span>
+          <span>Spot +1%</span>
+          <span>Spot +2%</span>
+        </div>
+        @for (row of scenarioHeatmap(); track row.label) {
+          <div class="ae-scenario-row">
+            <strong>{{ row.label }}</strong>
+            @for (cell of row.cells; track cell.label) {
+              <div class="ae-scenario-cell" [attr.data-level]="cell.level">{{ cell.level }}</div>
+            }
+          </div>
+        }
+      </div>
+      <div class="ae-empty-callout">
+        <strong>Analytics only</strong>
+        <span>Risk observed from current structure. Not investment advice.</span>
+      </div>
+    </article>
+  }
+
+  @if (activeTab() === 'strategy') {
+    <section class="ae-strategy-shell">
+      <div class="ae-strategy-left">
+        <article class="ae-options-side-card ae-strategy-topcard">
+          <div class="ae-strategy-toprow">
+            <div>
+              <p class="ae-eyebrow mb-1">Strategy Builder</p>
+              <h3 class="ae-subtitle">{{ strategyHeaderSummary().symbol }} {{ strategyHeaderSummary().spot }}</h3>
+              <p class="ae-muted mb-0">{{ strategyHeaderSummary().move }}</p>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary" type="button" aria-label="Strategy settings">Settings</button>
+          </div>
+        </article>
+
+        <article class="ae-options-side-card">
+          <div class="ae-options-chart-head mb-2">
+            <div>
+              <p class="ae-eyebrow mb-1">New strategy</p>
+              <h3 class="ae-subtitle">{{ selectedStrategyTemplate().name }}</h3>
+            </div>
+            <button class="btn btn-sm btn-link" type="button" (click)="resetStrategy()">Clear new trades</button>
+          </div>
+
+          <div class="ae-strategy-summaryline">
+            <span>{{ tradesSelectedText() }}</span>
+            <button class="btn btn-sm btn-outline-secondary" type="button" (click)="resetStrategyPrices()">Reset Prices</button>
+          </div>
+
+          <div class="ae-strategy-leg-table">
+            <div class="ae-strategy-leg-head">
+              <span>B/S</span>
+              <span>Expiry</span>
+              <span>Strike</span>
+              <span>CE/PE</span>
+              <span>Lots</span>
+              <span>Price</span>
+              <span>Actions</span>
+            </div>
+
+            @if (!strategyLegs().length) {
+              <div class="ae-empty-state">
+                <strong>Add legs or select a ready-made strategy.</strong>
+              </div>
+            } @else {
+              <div class="ae-leg-list">
+                @for (leg of strategyLegs(); track leg.id) {
+                  <div class="ae-strategy-leg-item">
+                    <span class="badge" [class.text-bg-success]="leg.side === 'Buy'" [class.text-bg-danger]="leg.side === 'Sell'">{{ leg.side }}</span>
+                    <select class="form-select ae-options-select" [ngModel]="selectedExpiry()?.id ?? ''" (ngModelChange)="handleExpiryChange($event)">
+                      @for (expiry of expiries(); track expiry.id) {
+                        <option [value]="expiry.id">{{ expiry.expiry_date }}</option>
+                      }
+                    </select>
+                    <div class="ae-strike-stepper">
+                      <button class="btn btn-sm btn-outline-secondary" type="button" (click)="stepLegStrike(leg.id, -1)">-</button>
+                      <select class="form-select ae-options-select" [ngModel]="leg.strike" (ngModelChange)="updateLegStrike(leg.id, +$event)">
+                        @for (row of chainRows(); track row.strike) {
+                          <option [value]="row.strike">{{ formatNumber(row.strike, 0) }}</option>
+                        }
+                      </select>
+                      <button class="btn btn-sm btn-outline-secondary" type="button" (click)="stepLegStrike(leg.id, 1)">+</button>
+                    </div>
+                    <select class="form-select ae-options-select" [ngModel]="leg.optionType" (ngModelChange)="updateLegType(leg.id, $event)">
+                      <option value="CE">CE</option>
+                      <option value="PE">PE</option>
+                    </select>
+                    <input class="form-control" type="number" min="1" [ngModel]="leg.lots" (ngModelChange)="updateLegLots(leg.id, +$event)" />
+                    <input class="form-control" type="text" [ngModel]="leg.premium != null ? formatNumber(leg.premium, 2) : '—'" readonly />
+                    <div class="ae-leg-actions">
+                      <button class="btn btn-sm btn-outline-secondary" type="button" (click)="updateLegSide(leg.id, leg.side === 'Buy' ? 'Sell' : 'Buy')">Swap</button>
+                      <button class="btn btn-sm btn-outline-danger" type="button" (click)="removeLeg(leg.id)" aria-label="Delete leg">Delete</button>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="ae-builder-summary ae-builder-summary-compact">
+            <span>Lot Multiplier</span>
+            <div class="ae-lot-stepper">
+              <button class="btn btn-sm btn-outline-secondary" type="button" (click)="adjustLotMultiplier(-1)">-</button>
+              <strong>{{ lotMultiplier() }}</strong>
+              <button class="btn btn-sm btn-outline-secondary" type="button" (click)="adjustLotMultiplier(1)">+</button>
+            </div>
+          </div>
+
+          <div class="ae-options-mini-list compact">
+            <div class="ae-options-mini-item">
+              <span>Pay</span>
+              <strong>{{ netPremiumSummary().debit }}</strong>
+            </div>
+            <div class="ae-options-mini-item">
+              <span>Receive</span>
+              <strong>{{ netPremiumSummary().credit }}</strong>
+            </div>
+          </div>
+
+          <div class="ae-builder-actions">
+            <button class="btn btn-sm btn-outline-secondary" type="button" (click)="setStrategyShelfTab('virtual')">Virtual Trade</button>
+            <button class="btn btn-sm btn-outline-secondary" type="button" disabled title="Order execution is not connected.">Trade all</button>
+            <button class="btn btn-sm btn-primary" type="button" (click)="openStrategyBuilder()">Add / Edit</button>
+            <button class="btn btn-sm btn-outline-secondary" type="button" disabled title="More actions are not connected.">More</button>
+          </div>
+        </article>
+
+        <article class="ae-options-side-card">
+          <div class="ae-options-tabs ae-options-tabs-embedded">
+            @for (tab of strategyShelfTabs; track tab.id) {
+              <button class="ae-options-tab" type="button" [class.active]="strategyShelfTab() === tab.id" (click)="setStrategyShelfTab(tab.id)">
+                <span>{{ tab.label }}</span>
+              </button>
+            }
+          </div>
+
+          @if (strategyShelfTab() === 'ready') {
+            <div class="ae-options-chart-head mt-2">
+              <div>
+                <p class="ae-muted mb-0">Please click on a ready-made strategy to load it</p>
+              </div>
+              <select class="form-select ae-options-select" [ngModel]="selectedExpiry()?.id ?? ''" (ngModelChange)="handleExpiryChange($event)">
+                @for (expiry of expiries(); track expiry.id) {
+                  <option [value]="expiry.id">{{ expiry.expiry_date }}</option>
+                }
+              </select>
+            </div>
+            <div class="ae-chain-toolbar mt-2">
+              <input class="form-control" type="text" placeholder="Search strategy" [ngModel]="strategySearch()" (ngModelChange)="setStrategySearch($event)" />
+              <div class="ae-filter-group">
+                @for (filter of strategyFilters; track trackByText($index, filter)) {
+                  <button class="btn btn-sm" type="button" [class.btn-primary]="strategyFilter() === filter" [class.btn-outline-secondary]="strategyFilter() !== filter" (click)="setStrategyFilter(filter)">{{ filter }}</button>
+                }
+              </div>
+            </div>
+            <div class="ae-strategy-grid mt-3">
+              @for (strategy of filteredStrategyLibrary(); track strategy.id) {
+                <article class="ae-strategy-card">
+                  <div class="d-flex justify-content-between align-items-start gap-2">
+                    <strong>{{ strategy.name }}</strong>
+                    <span class="badge text-bg-light">{{ strategy.category }}</span>
+                  </div>
+                  <svg class="ae-mini-payoff" viewBox="0 0 120 44" preserveAspectRatio="none">
+                    <line x1="0" y1="22" x2="120" y2="22" class="ae-axis-line"></line>
+                    <polyline
+                      [attr.points]="strategy.riskShape === 'Defined risk' ? '0,30 40,18 80,12 120,24' : strategy.category === 'Volatility' ? '0,32 40,22 60,12 80,22 120,32' : '0,30 40,24 80,16 120,14'"
+                      class="ae-mini-payoff-line"
+                    ></polyline>
+                  </svg>
+                  <div class="ae-strategy-copy">
+                    <span><strong>Best when:</strong> {{ strategy.bestWhen }}</span>
+                    <span><strong>Risk:</strong> {{ strategy.warning }}</span>
+                  </div>
+                  <button class="btn btn-sm btn-primary" type="button" (click)="loadTemplate(strategy)">Build</button>
+                </article>
+              }
+            </div>
+          } @else if (strategyShelfTab() === 'positions') {
+            <div class="ae-empty-state">
+              <strong>No strategy positions available.</strong>
+            </div>
+          } @else if (strategyShelfTab() === 'saved') {
+            <div class="ae-empty-state">
+              <strong>Saved strategies will appear here.</strong>
+            </div>
+          } @else {
+            <div class="ae-empty-state">
+              <strong>Virtual trades will appear here.</strong>
+            </div>
+          }
+        </article>
+      </div>
+
+      <div class="ae-strategy-right">
+        <article class="ae-options-chart-card">
+          <div class="ae-strategy-metrics-strip">
+            @for (column of strategyMetricsColumns(); track $index) {
+              <div class="ae-strategy-metric-column">
+                @for (item of column; track item.label) {
+                  <div class="ae-strategy-metric-row">
+                    <span>{{ item.label }}</span>
+                    <strong>{{ item.value }}</strong>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </article>
+
+        <article class="ae-options-chart-card">
+          <div class="ae-options-chart-head">
+            <div class="ae-options-tabs ae-options-tabs-embedded">
+              @for (tab of strategyChartTabs; track tab.id) {
+                <button class="ae-options-tab" type="button" [class.active]="strategyChartTab() === tab.id" (click)="setStrategyChartTab(tab.id)">
+                  <span>{{ tab.label }}</span>
+                </button>
+              }
+            </div>
+            <div class="ae-chain-toolbar">
+              <button class="btn btn-sm btn-outline-secondary" type="button" disabled title="Target-date pricing is not available.">On target date</button>
+              <select class="form-select ae-options-select" disabled title="Standard deviation controls are not connected.">
+                <option>SD Fixed</option>
+              </select>
+              <select class="form-select ae-options-select" disabled title="Open interest overlay control is not connected.">
+                <option>Open Interest</option>
+              </select>
+              <button class="btn btn-sm btn-outline-secondary" type="button" disabled title="Zoom controls are not connected.">Zoom out</button>
+            </div>
+          </div>
+
+          @if (selectedOiContext().strike != null && (selectedOiContext().callOi != null || selectedOiContext().putOi != null)) {
+            <div class="ae-options-mini-list ae-oi-strip">
+              <div class="ae-options-mini-item">
+                <span>OI data at strike</span>
+                <strong>{{ formatNumber(selectedOiContext().strike, 0) }}</strong>
+              </div>
+              <div class="ae-options-mini-item">
+                <span>Call OI</span>
+                <strong>{{ selectedOiContext().callOi != null ? formatCompact(selectedOiContext().callOi ?? 0) : '—' }}</strong>
+              </div>
+              <div class="ae-options-mini-item">
+                <span>Put OI</span>
+                <strong>{{ selectedOiContext().putOi != null ? formatCompact(selectedOiContext().putOi ?? 0) : '—' }}</strong>
+              </div>
+            </div>
+          } @else {
+            <div class="ae-empty-callout">
+              <strong>OI unavailable</strong>
+            </div>
+          }
+
+          @if (strategyChartTab() === 'graph') {
+            @if (!canRenderPayoff()) {
+              <div class="ae-empty-state">
+                <strong>Add valid legs with prices to generate payoff.</strong>
+              </div>
+            } @else {
+              <div class="ae-options-chart ae-echart" echarts [options]="payoffChartOptions()" [autoResize]="true" (chartMouseMove)="onPayoffChartHover($event)" (chartClick)="onPayoffChartHover($event)"></div>
+            }
+          } @else if (strategyChartTab() === 'table') {
+            @if (!canRenderPayoff()) {
+              <div class="ae-empty-state">
+                <strong>P&amp;L table requires valid legs and premiums.</strong>
+              </div>
+            } @else {
+              <div class="ae-data-table">
+                <div class="ae-data-table-head">
+                  <span>Underlying</span>
+                  <span>Expiry P&amp;L</span>
+                  <span>Target-date P&amp;L</span>
+                  <span>Return %</span>
+                  <span></span>
+                  <span></span>
+                </div>
+                @for (point of strategyPayoff().points.slice(0, 14); track point.price) {
+                  <div class="ae-data-table-row">
+                    <span>{{ formatNumber(point.price, 2) }}</span>
+                    <span>{{ formatCurrency(point.pnl) }}</span>
+                    <span>—</span>
+                    <span>—</span>
+                    <span></span>
+                    <span></span>
+                  </div>
+                }
+              </div>
+            }
+          } @else if (strategyChartTab() === 'greeks') {
+            @if (!hasGreeks()) {
+              <div class="ae-empty-state">
+                <strong>Greeks unavailable for selected legs.</strong>
+              </div>
+            } @else {
+              <div class="ae-options-mini-list">
+                <div class="ae-options-mini-item"><span>Net delta</span><strong>{{ netGreeksSummary().delta != null ? formatSignedMetric(netGreeksSummary().delta ?? 0) : '—' }}</strong></div>
+                <div class="ae-options-mini-item"><span>Net gamma</span><strong>{{ netGreeksSummary().gamma != null ? formatSignedMetric(netGreeksSummary().gamma ?? 0) : '—' }}</strong></div>
+                <div class="ae-options-mini-item"><span>Net theta</span><strong>{{ netGreeksSummary().theta != null ? formatSignedMetric(netGreeksSummary().theta ?? 0) : '—' }}</strong></div>
+                <div class="ae-options-mini-item"><span>Net vega</span><strong>{{ netGreeksSummary().vega != null ? formatSignedMetric(netGreeksSummary().vega ?? 0) : '—' }}</strong></div>
+              </div>
+            }
+          } @else {
+            @if (!showStrategyBuilder()) {
+              <div class="ae-empty-state">
+                <strong>Select a strategy to view structure.</strong>
+              </div>
+            } @else {
+              <div class="ae-options-mini-list">
+                @for (item of strategyStructureItems(); track item.label) {
+                  <div class="ae-options-mini-item">
+                    <span>{{ item.label }}</span>
+                    <strong>{{ item.value }}</strong>
+                  </div>
+                }
+              </div>
+            }
+          }
+        </article>
+
+        <article class="ae-options-side-card">
+          <div class="ae-options-side-head">
+            <p class="ae-eyebrow mb-1">Strategy Intelligence</p>
+            <h3 class="ae-subtitle">Analytics only</h3>
+          </div>
+          <div class="ae-options-mini-list compact">
+            <div class="ae-options-mini-item"><span>Regime fit</span><strong>{{ strategyIntelligence().regimeMatch }}</strong></div>
+            <div class="ae-options-mini-item"><span>IV fit</span><strong>{{ strategyIntelligence().ivFit }}</strong></div>
+            <div class="ae-options-mini-item"><span>DTE fit</span><strong>{{ strategyIntelligence().dteFit }}</strong></div>
+            <div class="ae-options-mini-item"><span>Liquidity</span><strong>{{ strategyIntelligence().liquidityCheck }}</strong></div>
+            <div class="ae-options-mini-item"><span>Margin</span><strong>{{ strategyIntelligence().marginCheck }}</strong></div>
+            <div class="ae-options-mini-item"><span>Expiry risk</span><strong>{{ strategyIntelligence().expiryRisk }}</strong></div>
+            <div class="ae-options-mini-item"><span>Event risk</span><strong>{{ strategyIntelligence().eventRisk }}</strong></div>
+            <div class="ae-options-mini-item"><span>Settlement</span><strong>{{ strategyIntelligence().settlementWarning }}</strong></div>
+          </div>
+        </article>
+      </div>
+    </section>
+  }
+</div>
