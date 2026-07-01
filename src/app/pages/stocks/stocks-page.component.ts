@@ -21,6 +21,88 @@ interface WorkspaceTab {
   reason?: string | null;
 }
 
+interface StockSnapshot {
+  price?: {
+    close?: number | null;
+    change?: number | null;
+    change_pct?: number | null;
+    date?: string | null;
+  } | null;
+  valuation?: {
+    market_cap?: number | null;
+    trailing_pe?: number | null;
+    forward_pe?: number | null;
+    price_to_book?: number | null;
+  } | null;
+  fundamentals?: {
+    roe?: number | null;
+    profit_margin?: number | null;
+    revenue_growth?: number | null;
+  } | null;
+  range_52w?: {
+    high?: number | null;
+    low?: number | null;
+    position_pct?: number | null;
+  } | null;
+  risk?: {
+    volatility_1y?: number | null;
+    volatility_band?: string | null;
+    return_observations?: number;
+  } | null;
+  liquidity?: {
+    volume?: number | null;
+    average_volume_20?: number | null;
+    volume_ratio?: number | null;
+    volume_observations?: number;
+  } | null;
+  intelligence?: {
+    severity?: string | null;
+    confidence?: number | null;
+    title?: string | null;
+    event_time?: string | null;
+  } | null;
+  technical?: {
+    rsi_14?: number | null;
+    return_1m?: number | null;
+    return_6m?: number | null;
+    return_1y?: number | null;
+    price_vs_sma_50_pct?: number | null;
+  } | null;
+  fno?: {
+    snapshot_time?: string | null;
+    expiry?: string | null;
+    spot_price?: number | null;
+    pcr_oi?: number | null;
+    atm_iv?: number | null;
+    call_wall?: number | null;
+    put_wall?: number | null;
+    total_oi?: number | null;
+    change_in_oi?: number | null;
+  } | null;
+  activity?: {
+    block_deals_90d?: number;
+    bulk_deals_90d?: number;
+    latest_short_selling?: {
+      trade_date?: string | null;
+      quantity?: number | null;
+    } | null;
+  } | null;
+  events?: {
+    next_earnings?: {
+      report_date?: string | null;
+      eps_estimate?: number | null;
+    } | null;
+    latest_earnings?: {
+      report_date?: string | null;
+      surprise_pct?: number | null;
+    } | null;
+    latest_corporate_action?: {
+      ex_date?: string | null;
+      purpose?: string | null;
+    } | null;
+  } | null;
+}
+
 interface OptionChainRow {
   strike: number;
   isATM: boolean;
@@ -342,6 +424,37 @@ export class StocksPageComponent implements AfterViewInit, OnDestroy {
     if (typeof value === 'number') return new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(value);
     if (typeof value === 'object') return JSON.stringify(value);
     return String(value);
+  }
+
+  snapshot(): StockSnapshot {
+    return (this.workspace?.snapshot || {}) as StockSnapshot;
+  }
+
+  marketCap(value: number | null | undefined): string {
+    if (value === null || value === undefined) return '—';
+    if (value >= 1_000_000_000_000) return `₹${(value / 1_000_000_000_000).toFixed(2)}L Cr`;
+    if (value >= 10_000_000) return `₹${(value / 10_000_000).toLocaleString('en-IN', { maximumFractionDigits: 0 })} Cr`;
+    return `₹${value.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+  }
+
+  ratio(value: number | null | undefined): string {
+    return value === null || value === undefined ? '—' : `${value.toFixed(2)}x`;
+  }
+
+  compactNumber(value: number | null | undefined): string {
+    if (value === null || value === undefined) return '—';
+    return new Intl.NumberFormat('en-IN', {
+      notation: 'compact',
+      maximumFractionDigits: 1,
+    }).format(value);
+  }
+
+  fundamentalPercent(value: number | null | undefined): string {
+    return value === null || value === undefined ? '—' : `${(value * 100).toFixed(1)}%`;
+  }
+
+  rangePosition(value: number | null | undefined): number {
+    return value === null || value === undefined ? 0 : Math.max(0, Math.min(100, value));
   }
 
   instrumentLabel(value: unknown): string {

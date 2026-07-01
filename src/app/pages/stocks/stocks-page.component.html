@@ -354,26 +354,124 @@
 
   <ng-container *ngIf="workspace && !loading">
     <div class="ae-stock-hero mb-3">
-      <div class="ae-stock-hero-bar"></div>
-      <div class="ae-stock-hero-body">
-        <div class="ae-stock-hero-left">
-          <div class="ae-stock-hero-symbol-row">
-            <span class="ae-stock-hero-symbol">{{ workspace.identity.symbol }}</span>
-            <span class="ae-stock-hero-exchange">NSE</span>
-            <span *ngIf="workspace.identity.sector" class="ae-stock-hero-sector">{{ workspace.identity.sector }}</span>
+      <div class="ae-stock-hero-main">
+        <section class="ae-stock-hero-primary">
+          <div class="ae-stock-hero-identity">
+            <div class="ae-stock-hero-kicker">
+              <span class="ae-stock-hero-exchange">NSE</span>
+              <span *ngIf="workspace.identity.sector">{{ workspace.identity.sector }}</span>
+              <span *ngIf="workspace.identity.industry">{{ workspace.identity.industry }}</span>
+            </div>
+            <div class="ae-stock-hero-name">
+              <span class="ae-stock-hero-symbol">{{ workspace.identity.symbol }}</span>
+              <strong class="ae-stock-hero-company">{{ workspace.identity.company_name || workspace.identity.symbol }}</strong>
+            </div>
           </div>
-          <p class="ae-stock-hero-desc">{{ workspace.identity.industry || workspace.identity.description || 'Verified stock profile' }}</p>
-        </div>
-        <div class="ae-stock-hero-right">
+
           <div class="ae-stock-hero-price">
-            <span class="ae-stock-hero-label">Latest close</span>
-            <strong class="ae-stock-hero-amount">₹{{ workspace.latest_price?.close | number:'1.2-2' }}</strong>
+            <span class="ae-stock-hero-label">Latest close · {{ snapshot().price?.date || 'date unavailable' }}</span>
+            <div class="ae-stock-hero-price-line">
+              <strong class="ae-stock-hero-amount">
+                <ng-container *ngIf="snapshot().price?.close != null; else missingClose">₹{{ snapshot().price?.close | number:'1.2-2' }}</ng-container>
+                <ng-template #missingClose>—</ng-template>
+              </strong>
+              <span *ngIf="snapshot().price?.change_pct != null" class="ae-stock-hero-change"
+                [class.is-positive]="snapshot().price!.change_pct! > 0"
+                [class.is-negative]="snapshot().price!.change_pct! < 0">
+                <i class="fa-solid" [class.fa-arrow-up]="snapshot().price!.change_pct! > 0"
+                  [class.fa-arrow-down]="snapshot().price!.change_pct! < 0"
+                  [class.fa-minus]="snapshot().price!.change_pct! === 0"></i>
+                {{ snapshot().price?.change | number:'1.2-2' }}
+                <b>{{ snapshot().price?.change_pct | number:'1.2-2' }}%</b>
+              </span>
+            </div>
           </div>
-          <div class="ae-stock-hero-date">
-            <i class="fa-regular fa-calendar"></i>
-            <span>{{ workspace.latest_price?.date || '—' }}</span>
+          <div class="ae-stock-hero-primary-foot">
+            <span><i class="fa-solid fa-chart-line"></i> Universal stock snapshot</span>
+            <span>Profile updated {{ workspace.snapshot?.as_of?.profile | date:'MMM d' }}</span>
           </div>
+        </section>
+
+        <section class="ae-stock-market-lens">
+          <div class="ae-stock-market-lens-head">
+            <div>
+              <span>Market lens</span>
+              <strong>Position, risk &amp; activity</strong>
+            </div>
+            <i class="fa-solid fa-wave-square"></i>
+          </div>
+
+          <div class="ae-stock-lens-content">
+            <div class="ae-stock-context-range">
+              <div class="ae-stock-context-title">
+                <span>52-week range</span>
+                <strong *ngIf="snapshot().range_52w?.position_pct != null">{{ snapshot().range_52w?.position_pct | number:'1.0-0' }}%</strong>
+              </div>
+              <div class="ae-stock-range-track" [class.is-missing]="snapshot().range_52w?.position_pct == null">
+                <span [style.width.%]="rangePosition(snapshot().range_52w?.position_pct)"></span>
+                <i [style.left.%]="rangePosition(snapshot().range_52w?.position_pct)"></i>
+              </div>
+              <div class="ae-stock-range-values">
+                <span><small>Low</small> ₹{{ snapshot().range_52w?.low != null ? (snapshot().range_52w?.low | number:'1.0-2') : '—' }}</span>
+                <span><small>High</small> ₹{{ snapshot().range_52w?.high != null ? (snapshot().range_52w?.high | number:'1.0-2') : '—' }}</span>
+              </div>
+            </div>
+
+            <div class="ae-stock-lens-grid">
+              <div class="ae-stock-lens-stat">
+                <i class="fa-solid fa-gauge-high"></i>
+                <span><small>1Y volatility</small><strong>{{ snapshot().risk?.volatility_1y != null ? (snapshot().risk?.volatility_1y | number:'1.1-1') + '%' : '—' }}</strong></span>
+                <em>{{ snapshot().risk?.volatility_band || 'Unavailable' }}</em>
+              </div>
+              <div class="ae-stock-lens-stat">
+                <i class="fa-solid fa-chart-column"></i>
+                <span><small>Volume vs 20D</small><strong>{{ ratio(snapshot().liquidity?.volume_ratio) }}</strong></span>
+                <em>{{ snapshot().liquidity?.volume | number:'1.0-0' }} shares</em>
+              </div>
+              <div class="ae-stock-lens-signal">
+                <i class="fa-solid fa-bolt"></i>
+                <div *ngIf="snapshot().intelligence as signal; else noNexusSignal">
+                  <small>Nexus · {{ signal.event_time | date:'MMM d' }}</small>
+                  <strong [title]="signal.title || ''">{{ signal.title || 'Latest research signal' }}</strong>
+                </div>
+                <span *ngIf="snapshot().intelligence as signal">{{ signal.confidence | percent:'1.0-0' }}</span>
+                <ng-template #noNexusSignal><div><small>Nexus</small><strong>No signal</strong></div></ng-template>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="ae-stock-hero-metrics" aria-label="Valuation and quality snapshot">
+        <div class="ae-stock-metric-lead"><span>Valuation &amp; quality</span><small>Key ratios at a glance</small></div>
+        <div><span>Market cap</span><strong>{{ marketCap(snapshot().valuation?.market_cap) }}</strong></div>
+        <div><span>P/E</span><strong>{{ snapshot().valuation?.trailing_pe != null ? (snapshot().valuation?.trailing_pe | number:'1.1-2') : '—' }}</strong></div>
+        <div><span>Forward P/E</span><strong>{{ snapshot().valuation?.forward_pe != null ? (snapshot().valuation?.forward_pe | number:'1.1-2') : '—' }}</strong></div>
+        <div><span>Price / book</span><strong>{{ ratio(snapshot().valuation?.price_to_book) }}</strong></div>
+        <div><span>ROE</span><strong>{{ fundamentalPercent(snapshot().fundamentals?.roe) }}</strong></div>
+        <div><span>Net margin</span><strong>{{ fundamentalPercent(snapshot().fundamentals?.profit_margin) }}</strong></div>
+        <div><span>Revenue growth</span><strong>{{ fundamentalPercent(snapshot().fundamentals?.revenue_growth) }}</strong></div>
+      </div>
+
+      <div class="ae-stock-hero-tape" aria-label="Technical, derivatives and activity snapshot">
+        <div class="ae-stock-tape-lead">
+          <span>Market intelligence</span>
+          <small>F&amp;O {{ snapshot().fno?.expiry | date:'dd MMM' }}</small>
         </div>
+        <div><span>RSI 14</span><strong>{{ snapshot().technical?.rsi_14 != null ? (snapshot().technical?.rsi_14 | number:'1.1-1') : '—' }}</strong></div>
+        <div><span>Vs SMA 50</span><strong>{{ snapshot().technical?.price_vs_sma_50_pct != null ? (snapshot().technical?.price_vs_sma_50_pct | number:'1.1-1') + '%' : '—' }}</strong></div>
+        <div><span>1M return</span><strong>{{ snapshot().technical?.return_1m != null ? (snapshot().technical?.return_1m | number:'1.1-1') + '%' : '—' }}</strong></div>
+        <div><span>1Y return</span><strong>{{ snapshot().technical?.return_1y != null ? (snapshot().technical?.return_1y | number:'1.1-1') + '%' : '—' }}</strong></div>
+        <div><span>OI PCR</span><strong>{{ snapshot().fno?.pcr_oi != null ? (snapshot().fno?.pcr_oi | number:'1.2-2') : '—' }}</strong></div>
+        <div><span>ATM IV</span><strong>{{ snapshot().fno?.atm_iv != null ? (snapshot().fno?.atm_iv | number:'1.1-1') + '%' : '—' }}</strong></div>
+        <div><span>Call wall</span><strong>{{ snapshot().fno?.call_wall != null ? (snapshot().fno?.call_wall | number:'1.0-0') : '—' }}</strong></div>
+        <div><span>Put wall</span><strong>{{ snapshot().fno?.put_wall != null ? (snapshot().fno?.put_wall | number:'1.0-0') : '—' }}</strong></div>
+        <div><span>OI change</span><strong>{{ compactNumber(snapshot().fno?.change_in_oi) }}</strong></div>
+        <div><span>Next earnings</span><strong>{{ snapshot().events?.next_earnings?.report_date ? (snapshot().events?.next_earnings?.report_date | date:'dd MMM') : '—' }}</strong></div>
+        <div><span>EPS surprise</span><strong>{{ snapshot().events?.latest_earnings?.surprise_pct != null ? (snapshot().events?.latest_earnings?.surprise_pct | number:'1.1-1') + '%' : '—' }}</strong></div>
+        <div><span>Corporate action</span><strong [title]="snapshot().events?.latest_corporate_action?.purpose || ''">{{ snapshot().events?.latest_corporate_action?.purpose || '—' }}</strong></div>
+        <div><span>Block / bulk 90D</span><strong>{{ snapshot().activity?.block_deals_90d ?? 0 }} / {{ snapshot().activity?.bulk_deals_90d ?? 0 }}</strong></div>
+        <div><span>Short sold</span><strong>{{ compactNumber(snapshot().activity?.latest_short_selling?.quantity) }}</strong></div>
       </div>
     </div>
 
