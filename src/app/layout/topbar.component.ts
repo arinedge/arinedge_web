@@ -91,7 +91,6 @@ const ALERTS: TopbarAlertVm[] = [
         <button class="ae-user-btn" type="button" (click)="toggleUserMenu($event)" title="Account menu" aria-label="Account menu" aria-haspopup="menu" [attr.aria-expanded]="userMenuOpen">
           <span class="ae-user-orb" aria-hidden="true">
             <span class="ae-user-mark fw-bold text-uppercase">{{ (auth.user()?.name || auth.user()?.username || 'U').slice(0, 1) }}</span>
-            <span class="ae-user-rim"></span>
           </span>
           <span class="ae-user-caret" aria-hidden="true">
             <i class="fa-solid fa-chevron-down ae-user-chevron"></i>
@@ -100,6 +99,14 @@ const ALERTS: TopbarAlertVm[] = [
 
         @if (userMenuOpen) {
           <div class="ae-user-menu" role="menu" aria-label="Account menu">
+            <div class="ae-user-menu-head">
+              <span class="ae-user-menu-avatar">{{ (auth.user()?.name || auth.user()?.username || 'U').slice(0, 1) }}</span>
+              <div>
+                <strong>{{ auth.user()?.name || auth.user()?.username || 'User' }}</strong>
+                <span>{{ auth.user()?.email || '' }}</span>
+              </div>
+            </div>
+            <div class="ae-user-menu-divider"></div>
             <a routerLink="/profile" class="ae-user-menu-item" role="menuitem" (click)="closeUserMenu()">
               <i class="fa-regular fa-user"></i>
               <span>Profile</span>
@@ -110,12 +117,12 @@ const ALERTS: TopbarAlertVm[] = [
             </a>
             <a routerLink="/profile" class="ae-user-menu-item" role="menuitem" (click)="closeUserMenu()">
               <i class="fa-solid fa-crown ae-crown"></i>
-              <span>Subscriptions</span>
+              <span>Plan & billing</span>
             </a>
             <div class="ae-user-menu-divider"></div>
             <a class="ae-user-menu-item ae-user-menu-logout" role="menuitem" (click)="logout()">
               <i class="fa-solid fa-right-from-bracket"></i>
-              <span>Logout</span>
+              <span>Sign out</span>
             </a>
           </div>
         }
@@ -235,76 +242,55 @@ const ALERTS: TopbarAlertVm[] = [
     }
 
     .ae-user-btn {
-      min-height: 42px;
-      padding: 4px 5px 4px 4px;
-      border: 1px solid #dbe3ef;
-      border-radius: 16px;
-      background: #fbfcfe;
-      color: var(--ae-navy);
+      min-height: 36px;
+      padding: 3px 3px 3px 3px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #fff;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.04);
-      overflow: hidden;
-      transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+      gap: 0;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+      cursor: pointer;
     }
 
     .ae-user-btn:hover {
-      border-color: #cfd9e6;
-      background: #f8fbff;
-      transform: translateY(-1px);
-      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.06);
+      border-color: #cbd5e1;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
     }
 
     .ae-user-orb {
-      position: relative;
-      width: 32px;
-      height: 32px;
-      border-radius: 12px;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
       display: grid;
       place-items: center;
-      background: linear-gradient(180deg, #eef4ff 0%, #e8f1ff 100%);
-      color: var(--ae-navy);
+      background: #eef2ff;
+      color: #4338ca;
       flex: 0 0 auto;
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-      overflow: hidden;
     }
 
     .ae-user-mark {
-      width: 100%;
-      height: 100%;
-      display: grid;
-      place-items: center;
-      border-radius: 12px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
+      font-weight: 800;
       line-height: 1;
-      position: relative;
-      z-index: 1;
-    }
-
-    .ae-user-rim {
-      position: absolute;
-      inset: 4px;
-      border-radius: 9px;
-      border: 1px solid rgba(0, 109, 255, 0.12);
-      background: rgba(255, 255, 255, 0.42);
     }
 
     .ae-user-caret {
       display: grid;
       place-items: center;
+      width: 20px;
       align-self: stretch;
-      width: 22px;
-      border-left: 1px solid #e5e7eb;
-      background: #f8fafc;
-      flex: 0 0 auto;
-      border-radius: 0 12px 12px 0;
     }
 
     .ae-user-chevron {
-      font-size: 0.62rem;
-      color: #64748b;
+      font-size: 0.6rem;
+      color: #94a3b8;
+      transition: transform 180ms ease;
+    }
+
+    .ae-user-btn[aria-expanded="true"] .ae-user-chevron {
+      transform: rotate(180deg);
     }
 
     .ae-user-menu-wrap {
@@ -314,53 +300,89 @@ const ALERTS: TopbarAlertVm[] = [
 
     .ae-user-menu {
       position: absolute;
-      top: calc(100% + 8px);
+      top: calc(100% + 6px);
       right: 0;
-      min-width: 190px;
-      padding: 8px;
-      border: 1px solid #e5e7eb;
-      border-radius: 14px;
+      min-width: 210px;
+      padding: 6px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
       background: #fff;
-      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.12);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
       z-index: 1060;
+    }
+
+    .ae-user-menu-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 8px 10px;
+    }
+
+    .ae-user-menu-head div {
+      display: grid;
+      gap: 1px;
+    }
+
+    .ae-user-menu-head strong {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ae-navy);
+    }
+
+    .ae-user-menu-head span {
+      font-size: 0.72rem;
+      color: var(--ae-muted);
+    }
+
+    .ae-user-menu-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: #eef2ff;
+      color: #4338ca;
+      font-size: 0.72rem;
+      font-weight: 800;
+      flex: 0 0 auto;
     }
 
     .ae-user-menu-item {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 9px 10px;
-      border-radius: 10px;
-      color: var(--ae-text);
+      gap: 11px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: #334155;
       text-decoration: none;
       font-size: 0.82rem;
-      font-weight: 750;
-      transition: background-color 160ms ease, color 160ms ease;
+      font-weight: 600;
+      transition: background-color 120ms ease;
     }
 
     .ae-user-menu-item i {
       width: 16px;
       text-align: center;
-      color: var(--ae-blue);
+      color: var(--ae-muted);
+      font-size: 0.82rem;
     }
 
     .ae-user-menu-item:hover {
       background: #f8fafc;
-      color: var(--ae-navy);
     }
 
     .ae-user-menu-logout {
-      color: var(--ae-red);
+      color: #dc2626;
     }
 
     .ae-user-menu-logout i {
-      color: var(--ae-red);
+      color: #dc2626;
     }
 
     .ae-user-menu-divider {
       height: 1px;
-      margin: 6px 4px;
-      background: #e5e7eb;
+      margin: 4px 6px;
+      background: #e2e8f0;
     }
 
     .ae-crown {

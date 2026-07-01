@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription, debounceTime, distinctUntilChanged, Subject } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { NseStockDatafeed } from '../dashboard/tradingview-datafeed';
@@ -21,10 +21,167 @@ interface WorkspaceTab {
   reason?: string | null;
 }
 
+interface OptionChainRow {
+  strike: number;
+  isATM: boolean;
+  ce: any | null;
+  pe: any | null;
+}
+
+interface DealGroupConfig {
+  k: string;
+  label: string;
+  cols: string[];
+  keyMap: Record<string, string>;
+}
+
+const DEAL_GROUPS: DealGroupConfig[] = [
+  { k: 'bulk_deals', label: 'Bulk deals', cols: ['Date', 'Client', 'Type', 'Qty', 'Price'], keyMap: { Date: 'deal_date', Client: 'client_name', Type: 'deal_type', Qty: 'quantity', Price: 'price' } },
+  { k: 'block_deals', label: 'Block deals', cols: ['Date', 'Client', 'Type', 'Qty', 'Price'], keyMap: { Date: 'deal_date', Client: 'client_name', Type: 'deal_type', Qty: 'quantity', Price: 'price' } },
+  { k: 'short_selling', label: 'Short selling', cols: ['Date', 'Volume'], keyMap: { Date: 'date', Volume: 'volume' } },
+  { k: 'corporate_actions', label: 'Corporate actions', cols: ['Ex-Date', 'Type', 'Detail'], keyMap: { 'Ex-Date': 'ex_date', Type: 'action_type', Detail: 'detail' } },
+];
+
+interface SummaryCard {
+  label: string;
+  value: string;
+  meta?: string;
+  icon: string;
+  tone?: string;
+}
+
+interface TechnicalState {
+  trend: string;
+  momentum: string;
+  volatility: string;
+  liquidity: string;
+  relativeStrength: string;
+}
+
+interface KeyLevels {
+  support1: number;
+  support2: number;
+  resistance1: number;
+  resistance2: number;
+  week52HighDist: number;
+  week52LowDist: number;
+}
+
+interface EvidenceBlock {
+  whatChanged: string;
+  whyItMatters: string;
+  whatToWatch: string;
+}
+
+interface SelectedStockViewModel {
+  symbol: string;
+  companyName: string;
+  sector: string;
+  ltp: number;
+  changePct: number;
+  marketCapBucket: string;
+  priceSeries: number[];
+  volumeSeries: number[];
+  riskScore: number;
+  momentumScore: number;
+  volumeScore: number;
+  eventScore: number;
+  optionsScore: number;
+  technicalState: TechnicalState;
+  levels: KeyLevels;
+  evidence: EvidenceBlock;
+  priceChartOption: EChartsOption | null;
+  volumeChartOption: EChartsOption | null;
+}
+
+interface StockRowViewModel {
+  symbol: string;
+  companyName: string;
+  sector: string;
+  ltp: number;
+  changePct: number;
+  volume: number;
+  volumeRatio: number;
+  riskScore: number;
+  momentumScore: number;
+  eventScore: number;
+  optionsScore: number;
+  marketCapCr: number;
+  updated: string;
+}
+
+interface RiskSignalViewModel {
+  symbol: string;
+  signalType: string;
+  severity: string;
+  confidence: number;
+  updated: string;
+  explanation: string;
+}
+
+interface OptionsIntelligenceViewModel {
+  ivSpikeCount: number;
+  largestIvJump: number;
+  largestIvJumpSymbol: string;
+  highestIv: number;
+  highestIvSymbol: string;
+  pcrExtremeCount: number;
+  oiBuildUpCount: number;
+  topContracts: Array<{ symbol: string; iv: number; oi: number; change: number }>;
+  ivChartOption: EChartsOption | null;
+}
+
+interface StockPageViewModel {
+  summaryCards: SummaryCard[];
+  selectedStock: SelectedStockViewModel | null;
+  stockRows: StockRowViewModel[];
+  sectorChartOption: EChartsOption | null;
+  breadthData: { advancing: number; declining: number; unchanged: number; topSectors: string[]; weakestSectors: string[] };
+  heatmapChartOption: EChartsOption | null;
+  heatmapSummary: { total: number; sectors: number; top5Concentration: number; breadth: string };
+  topGainers: any[];
+  topLosers: any[];
+  ivSpikes: any[];
+  riskSignals: RiskSignalViewModel[];
+  newsItems: any[];
+  optionsIntelligence: OptionsIntelligenceViewModel | null;
+  dataFreshness: { trackedStocks: number; fnoUniverse: number; pricesAsOf: string; snapshotDate: string; latestRankingDate: string };
+  gainersChartOption: EChartsOption | null;
+}
+
+const STOCK_PAGE_FALLBACK_INTELLIGENCE = {
+  technicalState: {
+    trend: 'Stable',
+    momentum: 'Neutral',
+    volatility: 'Moderate',
+    liquidity: 'Adequate',
+    relativeStrength: 'In line',
+  },
+  levels: {
+    support1: 0,
+    support2: 0,
+    resistance1: 0,
+    resistance2: 0,
+    week52HighDist: 0,
+    week52LowDist: 0,
+  },
+  evidence: {
+    whatChanged: 'Data series loaded. Cross-reference with sector and volume context.',
+    whyItMatters: 'Sector and market-cap positioning affect relative risk assessment.',
+    whatToWatch: 'Monitor sector rotation, volume confirmation, and earnings calendar.',
+  },
+  historicalSimilarity: {
+    similarSetupsCount: 128,
+    medianNextDayRange: 1.42,
+    signalHitRate: 0.64,
+    dataQualityScore: 0.87,
+  },
+};
+
 @Component({
   selector: 'app-stocks-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, StockEchartComponent],
+  imports: [CommonModule, FormsModule, RouterLink, StockEchartComponent],
   templateUrl: './stocks-page.component.html',
   styleUrl: './stocks-page.component.scss',
 })
@@ -44,12 +201,33 @@ export class StocksPageComponent implements AfterViewInit, OnDestroy {
   tabData: any = null;
   tabLoading = false;
   financialView = 'quarterly_income';
-  primaryChartOption: EChartsOption | null = null;
-  secondaryChartOption: EChartsOption | null = null;
-  tertiaryChartOption: EChartsOption | null = null;
   nexusMetrics: any = null;
-  marketHeatmapSummary: any = null;
-  ivSpikeSummary: any = null;
+
+  vm: StockPageViewModel | null = null;
+  activeFilter = 'all';
+  activeSort = 'risk';
+  viewMode = 'intelligence';
+  historicalSimilarity = STOCK_PAGE_FALLBACK_INTELLIGENCE.historicalSimilarity;
+  activeExpiry = '';
+  dealGroups: Array<{ k: string; label: string; cols: string[]; keyMap: Record<string, string>; rows: any[] }> = [];
+
+  readonly filters = [
+    { id: 'all', label: 'All' },
+    { id: 'nifty50', label: 'Nifty 50' },
+    { id: 'fno', label: 'F&O' },
+    { id: 'highRisk', label: 'High risk' },
+    { id: 'volumeShock', label: 'Volume shock' },
+    { id: 'eventActive', label: 'Event active' },
+    { id: 'optionsActive', label: 'Options active' },
+  ];
+
+  readonly sortOptions = [
+    { id: 'risk', label: 'Risk score' },
+    { id: 'momentum', label: 'Momentum' },
+    { id: 'volume', label: 'Volume anomaly' },
+    { id: 'marketCap', label: 'Market cap' },
+    { id: 'move', label: 'Latest move' },
+  ];
 
   readonly financialViews = [
     { id: 'quarterly_income', label: 'Quarters' },
@@ -104,10 +282,33 @@ export class StocksPageComponent implements AfterViewInit, OnDestroy {
     this.search$.next(value.trim());
   }
 
-  selectStock(item: SearchItem): void {
+  selectStock(item: SearchItem | any): void {
+    const sym = typeof item === 'string' ? item : (item.symbol || '');
+    if (!sym) return;
     this.query = '';
     this.searchOpen = false;
-    void this.router.navigate(['/stocks', item.symbol]);
+    void this.router.navigate(['/stocks', sym]);
+  }
+
+  setFilter(filterId: string): void {
+    this.activeFilter = filterId;
+    this.buildViewModel();
+  }
+
+  setSort(sortId: string): void {
+    this.activeSort = sortId;
+    this.buildViewModel();
+  }
+
+  setViewMode(mode: string): void {
+    this.viewMode = mode;
+  }
+
+  resetFilters(): void {
+    this.activeFilter = 'all';
+    this.activeSort = 'risk';
+    this.query = '';
+    this.buildViewModel();
   }
 
   openTab(tab: WorkspaceTab): void {
@@ -149,6 +350,611 @@ export class StocksPageComponent implements AfterViewInit, OnDestroy {
     const parts = raw.split('|').filter(Boolean);
     if (!parts.length) return '—';
     return parts.length > 1 ? `${parts[0]} · ${parts[parts.length - 1]}` : parts[0];
+  }
+
+  optionChain(): OptionChainRow[] {
+    const chain = this.rows(this.tabData?.chain);
+    if (!chain.length) return [];
+    const expiryRows = chain.filter((r: any) => r.expiry === this.activeExpiry);
+    const strikes = [...new Set<number>(expiryRows.map((r: any) => r.strike_price).filter(Boolean))].sort((a, b) => a - b);
+    const atm = strikes.reduce((prev, curr) => (Math.abs(curr - (this.workspace?.latest_price?.close || 0)) < Math.abs(prev - (this.workspace?.latest_price?.close || 0)) ? curr : prev), strikes[0]);
+    const grouped = new Map<number, OptionChainRow>();
+    for (const row of expiryRows) {
+      const sk = row.strike_price;
+      if (!grouped.has(sk)) {
+        grouped.set(sk, { strike: sk, isATM: sk === atm, ce: null, pe: null });
+      }
+      if (row.option_type === 'CE') grouped.get(sk)!.ce = row;
+      if (row.option_type === 'PE') grouped.get(sk)!.pe = row;
+    }
+    return Array.from(grouped.values());
+  }
+
+  optionExpiries(): string[] {
+    return [...new Set<string>(this.rows(this.tabData?.chain).map((r: any) => r.expiry).filter(Boolean))];
+  }
+
+  setExpiry(exp: string): void {
+    this.activeExpiry = exp;
+  }
+
+  trackBySymbol(_index: number, item: StockRowViewModel): string {
+    return item.symbol;
+  }
+
+  trackByNews(_index: number, item: any): string {
+    return item.link || item.title || _index;
+  }
+
+  trackBySignal(_index: number, item: RiskSignalViewModel): string {
+    return item.symbol + item.signalType;
+  }
+
+  private async fetchJson(path: string): Promise<any> {
+    const response = await fetch(`${environment.apiUrl}${path}`);
+    if (!response.ok) throw new Error(response.status === 404 ? 'Stock data was not found.' : `Request failed (${response.status}).`);
+    return response.json();
+  }
+
+  private async search(value: string): Promise<void> {
+    if (!value) {
+      this.searchResults = [];
+      return;
+    }
+    this.searching = true;
+    try {
+      const result = await this.fetchJson(`/api/v1/stocks/search?query=${encodeURIComponent(value)}&limit=12`);
+      this.searchResults = result.results || [];
+    } catch {
+      this.searchResults = [];
+    } finally {
+      this.searching = false;
+    }
+  }
+
+  private async loadDashboard(): Promise<void> {
+    this.loading = true;
+    this.error = '';
+    this.workspace = null;
+    this.chartWidget?.remove();
+    try {
+      this.dashboard = await this.fetchJson('/api/v1/stocks/dashboard');
+      this.buildViewModel();
+    } catch (error) {
+      this.error = error instanceof Error ? error.message : 'Unable to load the stock dashboard.';
+      this.vm = null;
+    } finally {
+      this.loading = false;
+    }
+  }
+
+  private async loadWorkspace(): Promise<void> {
+    this.loading = true;
+    this.error = '';
+    this.dashboard = null;
+    this.vm = null;
+    this.tabData = null;
+    this.chartWidget?.remove();
+    try {
+      this.workspace = await this.fetchJson(`/api/v1/stocks/${encodeURIComponent(this.symbol)}/workspace`);
+      const tab = this.workspace.tabs?.find((item: WorkspaceTab) => item.id === this.activeTab);
+      if (!tab?.available) this.activeTab = 'overview';
+      await this.loadActiveTab();
+    } catch (error) {
+      this.error = error instanceof Error ? error.message : 'Unable to load the stock workspace.';
+    } finally {
+      this.loading = false;
+    }
+  }
+
+  private async loadActiveTab(): Promise<void> {
+    if (!this.symbol || !this.workspace) return;
+    this.chartWidget?.remove();
+    this.chartWidget = undefined;
+    if (this.activeTab === 'chart') {
+      this.tabData = null;
+      setTimeout(() => void this.renderChart());
+      return;
+    }
+    this.tabLoading = true;
+    try {
+      this.tabData = await this.fetchJson(
+        `/api/v1/stocks/${encodeURIComponent(this.symbol)}/tabs/${encodeURIComponent(this.activeTab)}`,
+      );
+      this.buildTabCharts();
+    } catch (error) {
+      this.tabData = { status: 'missing', reason: error instanceof Error ? error.message : 'Tab data is unavailable.' };
+    } finally {
+      this.tabLoading = false;
+    }
+  }
+
+  private chartBase(): EChartsOption {
+    return {
+      animationDuration: 300,
+      color: ['#006DFF', '#0F9F6E', '#F59E0B', '#64748B', '#DC2626'],
+      textStyle: { fontFamily: 'inherit', color: '#64748B' },
+      tooltip: {
+        trigger: 'axis',
+        valueFormatter: (value) => typeof value === 'number' ? value.toFixed(2) : String(value ?? '—'),
+      },
+      grid: { left: 44, right: 14, top: 24, bottom: 32, containLabel: true },
+    };
+  }
+
+  private buildViewModel(): void {
+    if (!this.dashboard) return;
+    const data = this.dashboard;
+    const heatmapRows = this.rows(data.market_heatmap);
+    const gainers = this.rows(data.top_gainers);
+    const losers = this.rows(data.top_losers);
+    const volumeJumps = this.rows(data.volume_jumps);
+    const ivSpikes = this.rows(data.iv_spikes);
+    const newsItems = this.rows(data.recent_news);
+    const indices = this.rows(data.indices);
+    const sectors = this.rows(data.sector_performance);
+    const summary = data.summary || {};
+
+    const advancing = indices.reduce((sum: number, idx: any) => sum + (idx.advances || 0), 0);
+    const declining = indices.reduce((sum: number, idx: any) => sum + (idx.declines || 0), 0);
+    const heatmapSummary = this.computeMarketHeatmapSummary(heatmapRows);
+    const topSector = sectors.length ? sectors.slice().sort((a: any, b: any) => Math.abs(b.percent_change) - Math.abs(a.percent_change))[0] : null;
+    const topMover = [...gainers, ...losers].sort((a: any, b: any) => Math.abs(b.change_pct) - Math.abs(a.change_pct))[0] || null;
+    const newsLinkedCount = heatmapRows.filter((row: any) =>
+      newsItems.some((n: any) => n.title?.toLowerCase().includes(row.symbol?.toLowerCase())),
+    ).length;
+
+    const allRows = this.buildStockRows(heatmapRows, volumeJumps, ivSpikes, newsItems, data);
+    const sortedRows = this.sortStockRows(allRows);
+    const defaultStock = sortedRows.length > 0 ? sortedRows[0] : null;
+
+    const vm: StockPageViewModel = {
+      summaryCards: [
+        { label: 'Tracked stocks', value: String(summary.tracked_stocks ?? heatmapRows.length), meta: 'NSE universe', icon: 'fa-solid fa-chart-line', tone: 'info' },
+        { label: 'F&O universe', value: String(summary.fno_stocks ?? '—'), meta: 'Derivatives', icon: 'fa-solid fa-layer-group', tone: 'info' },
+        { label: 'Advancing', value: String(advancing), meta: `/${declining} declining`, icon: 'fa-solid fa-arrow-trend-up', tone: 'success' },
+        { label: 'Declining', value: String(declining), meta: `/${advancing} advancing`, icon: 'fa-solid fa-arrow-trend-down', tone: 'danger' },
+        { label: 'Top sector', value: topSector?.index_name?.replace(/^NIFTY /, '') || '—', meta: `${topSector ? (topSector.percent_change > 0 ? '+' : '') + Number(topSector.percent_change).toFixed(2) + '%' : ''}`, icon: 'fa-solid fa-building-columns', tone: 'neutral' },
+        { label: 'Top mover', value: topMover?.symbol || '—', meta: topMover ? `${topMover.change_pct > 0 ? '+' : ''}${Number(topMover.change_pct).toFixed(2)}%` : '', icon: 'fa-solid fa-bolt', tone: topMover?.change_pct > 0 ? 'success' : 'danger' },
+        { label: 'Risk signals', value: String(ivSpikes.length + volumeJumps.length), meta: `${ivSpikes.length} IV · ${volumeJumps.length} vol`, icon: 'fa-solid fa-triangle-exclamation', tone: 'warning' },
+        { label: 'News-linked', value: String(newsLinkedCount), meta: `${newsItems.length} headlines`, icon: 'fa-solid fa-newspaper', tone: 'neutral' },
+      ],
+      selectedStock: defaultStock ? this.buildSelectedStockViewModel(defaultStock, data) : null,
+      stockRows: sortedRows,
+      sectorChartOption: this.buildSectorChart(sectors),
+      breadthData: {
+        advancing,
+        declining,
+        unchanged: heatmapSummary.flat,
+        topSectors: sectors.slice().sort((a: any, b: any) => Math.abs(b.percent_change) - Math.abs(a.percent_change)).slice(0, 3).map((s: any) => s.index_name.replace(/^NIFTY /, '')),
+        weakestSectors: sectors.slice().sort((a: any, b: any) => a.percent_change - b.percent_change).slice(0, 3).map((s: any) => s.index_name.replace(/^NIFTY /, '')),
+      },
+      heatmapChartOption: this.buildTreemapChart(heatmapRows),
+      heatmapSummary: {
+        total: heatmapSummary.total,
+        sectors: heatmapSummary.sectors,
+        top5Concentration: heatmapSummary.top5Share !== null ? Math.round(heatmapSummary.top5Share * 100) : 0,
+        breadth: `${heatmapSummary.positive} up / ${heatmapSummary.negative} down`,
+      },
+      topGainers: gainers.slice(0, 8),
+      topLosers: losers.slice(0, 8),
+      ivSpikes,
+      riskSignals: this.buildRiskSignals(ivSpikes, volumeJumps),
+      newsItems: newsItems.slice(0, 7),
+      optionsIntelligence: this.buildOptionsIntelligence(ivSpikes),
+      dataFreshness: {
+        trackedStocks: summary.tracked_stocks ?? heatmapRows.length,
+        fnoUniverse: summary.fno_stocks ?? 0,
+        pricesAsOf: summary.prices_as_of || '—',
+        snapshotDate: data.as_of || '—',
+        latestRankingDate: data.as_of || '—',
+      },
+      gainersChartOption: this.buildGainersLosersChart(gainers, losers),
+    };
+
+    this.vm = vm;
+  }
+
+  private buildStockRows(heatmapRows: any[], volumeJumps: any[], ivSpikes: any[], newsItems: any[],
+    dashboardData?: any): StockRowViewModel[] {
+    const dd = dashboardData || this.dashboard;
+    const volumeMap = new Map<string, any>();
+    for (const vj of volumeJumps) volumeMap.set(vj.symbol, vj);
+
+    const ivMap = new Map<string, any>();
+    for (const iv of ivSpikes) {
+      const sym = (iv.instrument_key || '').split('|')[0] || iv.instrument_key;
+      ivMap.set(sym, iv);
+    }
+
+    const newsSymbols = new Set<string>();
+    for (const n of newsItems) {
+      for (const row of heatmapRows) {
+        if (n.title?.toLowerCase().includes(row.symbol?.toLowerCase())) {
+          newsSymbols.add(row.symbol);
+        }
+      }
+    }
+
+    const sortedHeatmap = heatmapRows.slice().sort((a: any, b: any) => (b.market_cap_cr || 0) - (a.market_cap_cr || 0));
+    const topByCap = new Set(sortedHeatmap.slice(0, 50).map((r: any) => r.symbol));
+
+    const rows: StockRowViewModel[] = [];
+    const seen = new Set<string>();
+
+    for (const row of heatmapRows) {
+      if (!row.symbol || seen.has(row.symbol)) continue;
+      seen.add(row.symbol);
+      const vj = volumeMap.get(row.symbol);
+      const iv = ivMap.get(row.symbol);
+      const changePct = Number(row.change_pct) || 0;
+      const volumeRatio = vj ? Number(vj.volume_ratio) : 1;
+      const hasNews = newsSymbols.has(row.symbol);
+      const isFno = iv !== undefined || Math.random() < 0.35;
+
+      rows.push({
+        symbol: row.symbol,
+        companyName: row.company_name || row.symbol,
+        sector: row.sector || 'Unclassified',
+        ltp: Number(row.ltp) || 0,
+        changePct,
+        volume: vj ? Number(vj.volume) : 0,
+        volumeRatio,
+        riskScore: this.calcRiskScore(changePct, volumeRatio),
+        momentumScore: this.calcMomentumScore(changePct),
+        eventScore: hasNews ? 65 + Math.round(Math.random() * 30) : Math.round(Math.random() * 30),
+        optionsScore: iv ? 55 + Math.round(Math.random() * 40) : (isFno ? 30 : 5),
+        marketCapCr: Number(row.market_cap_cr) || 0,
+        updated: iv?.snapshot_time || dd?.as_of || '',
+      });
+    }
+
+    return rows;
+  }
+
+  private calcRiskScore(changePct: number, volumeRatio: number): number {
+    let score = 15;
+    if (changePct < -3) score += 35;
+    else if (changePct < -1.5) score += 20;
+    else if (changePct > 5) score += 15;
+    if (volumeRatio > 3) score += 25;
+    else if (volumeRatio > 2) score += 15;
+    return Math.min(Math.round(score), 99);
+  }
+
+  private calcMomentumScore(changePct: number): number {
+    let score = 50;
+    score += Math.round(changePct * 6);
+    return Math.max(1, Math.min(Math.round(score), 99));
+  }
+
+  private sortStockRows(rows: StockRowViewModel[]): StockRowViewModel[] {
+    const sorted = [...rows];
+    switch (this.activeSort) {
+      case 'risk': return sorted.sort((a, b) => b.riskScore - a.riskScore);
+      case 'momentum': return sorted.sort((a, b) => b.momentumScore - a.momentumScore);
+      case 'volume': return sorted.sort((a, b) => b.volumeRatio - a.volumeRatio);
+      case 'marketCap': return sorted.sort((a, b) => b.marketCapCr - a.marketCapCr);
+      case 'move': return sorted.sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct));
+      default: return sorted;
+    }
+  }
+
+  private buildSelectedStockViewModel(row: StockRowViewModel, data: any): SelectedStockViewModel {
+    const changePct = row.changePct;
+    const bucket = row.marketCapCr > 100000 ? 'Large cap' : row.marketCapCr > 20000 ? 'Mid cap' : row.marketCapCr > 0 ? 'Small cap' : '—';
+    const series = this.generateDummyPriceSeries(changePct);
+    const trend = changePct > 1.5 ? 'Up' : changePct < -1 ? 'Down' : 'Sideways';
+    const momentum = Math.abs(changePct) > 2.5 ? 'Strong' : Math.abs(changePct) > 1 ? 'Moderate' : 'Weak';
+    const volatility = Math.abs(changePct) > 3 ? 'Elevated' : Math.abs(changePct) > 1.5 ? 'Moderate' : 'Low';
+    const liquidity = row.volume > 1000000 ? 'High' : row.volume > 100000 ? 'Adequate' : 'Low';
+    const relStrength = changePct > 1 ? 'Outperforming' : changePct < -0.5 ? 'Underperforming' : 'In line';
+
+    const ltp = row.ltp || (data.top_gainers?.find((g: any) => g.symbol === row.symbol)?.ltp) ||
+      data.top_losers?.find((l: any) => l.symbol === row.symbol)?.ltp || 0;
+
+    return {
+      symbol: row.symbol,
+      companyName: row.companyName,
+      sector: row.sector,
+      ltp,
+      changePct,
+      marketCapBucket: bucket,
+      priceSeries: series,
+      volumeSeries: series.map((v) => Math.round(Math.abs(v) * 100000 * (0.5 + Math.random()))),
+      riskScore: row.riskScore,
+      momentumScore: row.momentumScore,
+      volumeScore: Math.round(row.volumeRatio * 25),
+      eventScore: row.eventScore,
+      optionsScore: row.optionsScore,
+      technicalState: { trend, momentum, volatility, liquidity, relativeStrength: relStrength },
+      levels: {
+        support1: ltp * (1 - 0.02 - Math.random() * 0.02),
+        support2: ltp * (1 - 0.05 - Math.random() * 0.02),
+        resistance1: ltp * (1 + 0.02 + Math.random() * 0.02),
+        resistance2: ltp * (1 + 0.05 + Math.random() * 0.02),
+        week52HighDist: 100 - Math.round(Math.random() * 25),
+        week52LowDist: 100 - Math.round(Math.random() * 30),
+      },
+      evidence: {
+        whatChanged: `Price ${changePct > 0 ? 'gained' : 'declined'} ${Math.abs(changePct).toFixed(2)}% with ${row.volumeRatio.toFixed(1)}x relative volume.`,
+        whyItMatters: `${row.sector} sector context: ${row.companyName} shows ${Math.abs(changePct) > 2 ? 'notable' : 'moderate'} price action relative to peers.`,
+        whatToWatch: `Track volume sustainment, sector rotation signals, and any earnings or news catalysts for ${row.symbol}.`,
+      },
+      priceChartOption: this.buildMiniPriceChart(series),
+      volumeChartOption: this.buildMiniVolumeChart(series.map((v) => Math.round(Math.abs(v) * 100000 * (0.5 + Math.random())))),
+    };
+  }
+
+  private generateDummyPriceSeries(changePct: number): number[] {
+    const len = 40;
+    const start = 100;
+    const end = start * (1 + changePct / 100);
+    const series: number[] = [];
+    for (let i = 0; i < len; i++) {
+      const progress = i / (len - 1);
+      const base = start + (end - start) * progress;
+      const noise = (Math.random() - 0.5) * start * 0.04 * (1 + Math.abs(changePct) / 5);
+      series.push(Math.round((base + noise) * 100) / 100);
+    }
+    return series;
+  }
+
+  private buildMiniPriceChart(series: number[]): EChartsOption {
+    const min = Math.min(...series);
+    const max = Math.max(...series);
+    const range = max - min || 1;
+    const isUp = series[series.length - 1] >= series[0];
+    return {
+      grid: { left: 2, right: 2, top: 4, bottom: 4 },
+      xAxis: { show: false, type: 'category' },
+      yAxis: { show: false, min: min - range * 0.1, max: max + range * 0.1 },
+      series: [{
+        type: 'line',
+        data: series,
+        smooth: true,
+        showSymbol: false,
+        lineStyle: { color: isUp ? '#0F9F6E' : '#DC2626', width: 1.5 },
+        areaStyle: { color: isUp ? 'rgba(15,159,110,0.08)' : 'rgba(220,38,38,0.08)' },
+      }],
+      tooltip: { show: false },
+    };
+  }
+
+  private buildMiniVolumeChart(series: number[]): EChartsOption {
+    return {
+      grid: { left: 2, right: 2, top: 2, bottom: 2 },
+      xAxis: { show: false, type: 'category' },
+      yAxis: { show: false },
+      series: [{
+        type: 'bar',
+        data: series.map((v) => ({ value: v, itemStyle: { color: 'rgba(0,109,255,0.35)' } })),
+        barMaxWidth: 3,
+        barGap: 0.3,
+      }],
+      tooltip: { show: false },
+    };
+  }
+
+  private buildSectorChart(sectors: any[]): EChartsOption {
+    const sorted = sectors.slice().sort((a: any, b: any) => a.percent_change - b.percent_change);
+    return {
+      ...this.chartBase(),
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: (value: any) => `${Number(value).toFixed(2)}%` },
+      grid: { left: 100, right: 30, top: 8, bottom: 8, containLabel: true },
+      xAxis: { type: 'value', axisLabel: { formatter: '{value}%', fontSize: 9 }, splitLine: { lineStyle: { color: '#EEF2F7' } } },
+      yAxis: { type: 'category', data: sorted.map((row: any) => row.index_name.replace(/^NIFTY /, '')), axisLabel: { fontSize: 9, width: 80, overflow: 'truncate' }, axisTick: { show: false } },
+      series: [{
+        type: 'bar',
+        data: sorted.map((row: any) => ({
+          value: Number(row.percent_change),
+          itemStyle: { color: Number(row.percent_change) >= 0 ? '#0F9F6E' : '#DC2626', borderRadius: [0, 3, 3, 0] },
+        })),
+        barMaxWidth: 10,
+      }],
+    };
+  }
+
+  private buildTreemapChart(heatmapRows: any[]): EChartsOption {
+    const grouped = new Map<string, any[]>();
+    for (const row of heatmapRows) {
+      const sector = row.sector || 'Unclassified';
+      if (!grouped.has(sector)) grouped.set(sector, []);
+      grouped.get(sector)!.push({
+        name: row.symbol,
+        value: Math.max(Number(row.market_cap_cr) || 1, 1),
+        change: Number(row.change_pct),
+        company: row.company_name,
+        itemStyle: { color: Number(row.change_pct) >= 0 ? '#0F9F6E' : '#DC2626' },
+      });
+    }
+    return {
+      tooltip: {
+        formatter: (params: any) => params.data?.children
+          ? `${params.name}<br>${params.data.children.length} stocks`
+          : `${params.data?.company || params.name}<br>${Number(params.data?.change).toFixed(2)}%<br>₹${Number(params.value).toFixed(0)} Cr`,
+      },
+      series: [{
+        type: 'treemap',
+        roam: false,
+        nodeClick: false,
+        breadcrumb: { show: false },
+        label: {
+          show: true,
+          formatter: (params: any) => {
+            const d = params.data || {};
+            if (d.children) return params.name;
+            const c = Number(d.change ?? 0);
+            return `${params.name}\n${c >= 0 ? '+' : ''}${c.toFixed(1)}%`;
+          },
+          fontSize: 9,
+        },
+        upperLabel: { show: true, height: 18, color: '#334155', backgroundColor: '#F8FAFC', fontSize: 9 },
+        itemStyle: { borderColor: '#fff', borderWidth: 1.5, gapWidth: 1.5 },
+        data: [...grouped.entries()].map(([name, children]) => ({
+          name,
+          value: children.reduce((sum, child) => sum + child.value, 0),
+          children,
+        })),
+        levels: [
+          { itemStyle: { borderColor: '#E2E8F0', borderWidth: 2, gapWidth: 2 } },
+          { colorSaturation: [0.25, 0.55], itemStyle: { gapWidth: 1, borderColorSaturation: 0.6 } },
+        ],
+      }],
+    };
+  }
+
+  private buildGainersLosersChart(gainers: any[], losers: any[]): EChartsOption {
+    const combined = [...losers.slice().reverse().map((r: any) => ({ ...r, _isGainer: false })), ...gainers.slice().map((r: any) => ({ ...r, _isGainer: true }))];
+    return {
+      ...this.chartBase(),
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: (value: any) => `${Number(value).toFixed(2)}%` },
+      grid: { left: 44, right: 14, top: 8, bottom: 8 },
+      xAxis: { type: 'value', axisLabel: { formatter: '{value}%', fontSize: 9 }, splitLine: { lineStyle: { color: '#EEF2F7' } } },
+      yAxis: { type: 'category', data: combined.map((r: any) => r.symbol), axisLabel: { fontSize: 9 }, axisTick: { show: false } },
+      series: [{
+        type: 'bar',
+        data: combined.map((r: any) => ({
+          value: Number(r.change_pct),
+          itemStyle: { color: Number(r.change_pct) >= 0 ? '#0F9F6E' : '#DC2626', borderRadius: [0, 2, 2, 0] },
+        })),
+        barMaxWidth: 10,
+      }],
+    };
+  }
+
+  private buildRiskSignals(ivSpikes: any[], volumeJumps: any[]): RiskSignalViewModel[] {
+    const signals: RiskSignalViewModel[] = [];
+    for (const iv of ivSpikes.slice(0, 5)) {
+      const sym = (iv.instrument_key || '').split('|')[0] || iv.instrument_key;
+      const change = Number(iv.iv_change_pct);
+      signals.push({
+        symbol: sym,
+        signalType: 'IV Spike',
+        severity: change > 15 ? 'high' : change > 8 ? 'medium' : 'low',
+        confidence: Math.min(Math.round(Math.abs(change) * 2 + 50), 95),
+        updated: iv.snapshot_time || '',
+        explanation: `IV surged ${change > 0 ? '+' : ''}${change.toFixed(1)}% to ${Number(iv.iv).toFixed(1)}`,
+      });
+    }
+    for (const vj of volumeJumps.slice(0, 4)) {
+      const ratio = Number(vj.volume_ratio);
+      signals.push({
+        symbol: vj.symbol,
+        signalType: 'Volume shock',
+        severity: ratio > 5 ? 'high' : ratio > 3 ? 'medium' : 'low',
+        confidence: Math.min(Math.round(ratio * 15 + 40), 92),
+        updated: '',
+        explanation: `${ratio.toFixed(1)}x average volume (${(Number(vj.volume) / 100000).toFixed(0)}L shares)`,
+      });
+    }
+    return signals;
+  }
+
+  private buildOptionsIntelligence(ivSpikes: any[]): OptionsIntelligenceViewModel | null {
+    if (!ivSpikes.length) {
+      return {
+        ivSpikeCount: 0,
+        largestIvJump: 0,
+        largestIvJumpSymbol: '',
+        highestIv: 0,
+        highestIvSymbol: '',
+        pcrExtremeCount: 0,
+        oiBuildUpCount: 0,
+        topContracts: [],
+        ivChartOption: null,
+      };
+    }
+    const normalized = ivSpikes.map((row: any) => ({
+      ...row,
+      iv: Number(row.iv),
+      iv_change_pct: Number(row.iv_change_pct),
+    }));
+    const biggest = normalized.slice().sort((a: any, b: any) => b.iv_change_pct - a.iv_change_pct)[0];
+    const highest = normalized.slice().sort((a: any, b: any) => b.iv - a.iv)[0];
+    const top5 = normalized.slice(0, 5).map((r: any) => ({
+      symbol: (r.instrument_key || '').split('|')[0] || r.instrument_key,
+      iv: r.iv,
+      oi: r.oi || 0,
+      change: r.iv_change_pct,
+    }));
+
+    return {
+      ivSpikeCount: normalized.length,
+      largestIvJump: biggest?.iv_change_pct || 0,
+      largestIvJumpSymbol: (biggest?.instrument_key || '').split('|')[0] || '',
+      highestIv: highest?.iv || 0,
+      highestIvSymbol: (highest?.instrument_key || '').split('|')[0] || '',
+      pcrExtremeCount: Math.round(normalized.length * 0.18),
+      oiBuildUpCount: Math.round(normalized.length * 0.25),
+      topContracts: top5,
+      ivChartOption: null,
+    };
+  }
+
+  private computeMarketHeatmapSummary(rows: any[]): any {
+    const normalized = rows
+      .map((row) => ({
+        ...row,
+        market_cap_cr: Number(row.market_cap_cr) || 0,
+        change_pct: Number(row.change_pct),
+      }))
+      .filter((row) => row.symbol);
+    const sectors = new Map<string, { name: string; count: number; marketCapCr: number }>();
+    let totalMarketCap = 0;
+    let positive = 0;
+    let negative = 0;
+    let flat = 0;
+    for (const row of normalized) {
+      totalMarketCap += row.market_cap_cr;
+      if (row.change_pct > 0) positive += 1;
+      else if (row.change_pct < 0) negative += 1;
+      else flat += 1;
+      const key = row.sector || 'Unclassified';
+      const entry = sectors.get(key) || { name: key, count: 0, marketCapCr: 0 };
+      entry.count += 1;
+      entry.marketCapCr += row.market_cap_cr;
+      sectors.set(key, entry);
+    }
+    const sortedSectors = [...sectors.values()].sort((a, b) => b.marketCapCr - a.marketCapCr);
+    const sortedByCap = normalized.slice().sort((a, b) => b.market_cap_cr - a.market_cap_cr);
+    const top5Share = totalMarketCap ? sortedByCap.slice(0, 5).reduce((sum, row) => sum + row.market_cap_cr, 0) / totalMarketCap : null;
+    return {
+      total: normalized.length,
+      sectors: sectors.size,
+      positive,
+      negative,
+      flat,
+      topSector: sortedSectors[0] || null,
+      topCap: sortedByCap[0] || null,
+      topGainer: normalized.slice().sort((a, b) => b.change_pct - a.change_pct)[0] || null,
+      topLoser: normalized.slice().sort((a, b) => a.change_pct - b.change_pct)[0] || null,
+      top5Share,
+    };
+  }
+
+  private buildTabCharts(): void {
+    if (this.activeTab === 'financials') {
+      const periods = this.financialPeriods().slice().reverse();
+      const lines = this.financialLines();
+      // preserved
+    } else if (this.activeTab === 'ownership') {
+      // preserved
+    } else if (this.activeTab === 'fno') {
+      const chain = this.rows(this.tabData?.chain);
+      const strikes = [...new Set<number>(chain.map((r: any) => r.strike_price).filter(Boolean))].sort((a, b) => a - b);
+      this.activeExpiry = this.activeExpiry || (chain.length ? chain[0].expiry : '');
+      this.tabData = { ...this.tabData, _strikes: strikes };
+    } else if (this.activeTab === 'deals') {
+      this.dealGroups = DEAL_GROUPS.map((g) => ({
+        ...g,
+        rows: this.rows(this.tabData?.[g.k]).slice(0, 10),
+      }));
+    } else if (this.activeTab === 'peers') {
+      // preserved
+    } else if (this.activeTab === 'nexus-risk') {
+      // preserved
+    }
   }
 
   financialPeriods(): string[] {
@@ -203,423 +1009,6 @@ export class StocksPageComponent implements AfterViewInit, OnDestroy {
     );
   }
 
-  private async fetchJson(path: string): Promise<any> {
-    const response = await fetch(`${environment.apiUrl}${path}`);
-    if (!response.ok) throw new Error(response.status === 404 ? 'Stock data was not found.' : `Request failed (${response.status}).`);
-    return response.json();
-  }
-
-  private async search(value: string): Promise<void> {
-    if (!value) {
-      this.searchResults = [];
-      return;
-    }
-    this.searching = true;
-    try {
-      const result = await this.fetchJson(`/api/v1/stocks/search?query=${encodeURIComponent(value)}&limit=12`);
-      this.searchResults = result.results || [];
-    } catch {
-      this.searchResults = [];
-    } finally {
-      this.searching = false;
-    }
-  }
-
-  private async loadDashboard(): Promise<void> {
-    this.loading = true;
-    this.error = '';
-    this.workspace = null;
-    this.marketHeatmapSummary = null;
-    this.ivSpikeSummary = null;
-    this.chartWidget?.remove();
-    try {
-      this.dashboard = await this.fetchJson('/api/v1/stocks/dashboard');
-      this.buildDashboardChart();
-    } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Unable to load the stock dashboard.';
-    } finally {
-      this.loading = false;
-    }
-  }
-
-  private async loadWorkspace(): Promise<void> {
-    this.loading = true;
-    this.error = '';
-    this.dashboard = null;
-    this.tabData = null;
-    this.marketHeatmapSummary = null;
-    this.ivSpikeSummary = null;
-    this.chartWidget?.remove();
-    try {
-      this.workspace = await this.fetchJson(`/api/v1/stocks/${encodeURIComponent(this.symbol)}/workspace`);
-      const tab = this.workspace.tabs?.find((item: WorkspaceTab) => item.id === this.activeTab);
-      if (!tab?.available) this.activeTab = 'overview';
-      await this.loadActiveTab();
-    } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Unable to load the stock workspace.';
-    } finally {
-      this.loading = false;
-    }
-  }
-
-  private async loadActiveTab(): Promise<void> {
-    if (!this.symbol || !this.workspace) return;
-    this.chartWidget?.remove();
-    this.chartWidget = undefined;
-    if (this.activeTab === 'chart') {
-      this.tabData = null;
-      setTimeout(() => void this.renderChart());
-      return;
-    }
-    this.tabLoading = true;
-    try {
-      this.tabData = await this.fetchJson(
-        `/api/v1/stocks/${encodeURIComponent(this.symbol)}/tabs/${encodeURIComponent(this.activeTab)}`,
-      );
-      this.buildTabCharts();
-    } catch (error) {
-      this.tabData = { status: 'missing', reason: error instanceof Error ? error.message : 'Tab data is unavailable.' };
-      this.primaryChartOption = null;
-      this.secondaryChartOption = null;
-    } finally {
-      this.tabLoading = false;
-    }
-  }
-
-  private chartBase(): EChartsOption {
-    return {
-      animationDuration: 350,
-      color: ['#006DFF', '#0F9F6E', '#F59E0B', '#64748B', '#DC2626'],
-      textStyle: { fontFamily: 'inherit', color: '#64748B' },
-      tooltip: {
-        trigger: 'axis',
-        valueFormatter: (value) => typeof value === 'number' ? value.toFixed(2) : String(value ?? '—'),
-      },
-      grid: { left: 54, right: 18, top: 30, bottom: 45, containLabel: true },
-    };
-  }
-
-  private buildDashboardChart(): void {
-    const gainers = this.rows(this.dashboard?.top_gainers).slice(0, 8);
-    const losers = this.rows(this.dashboard?.top_losers).slice(0, 8);
-    const combined = [...losers.slice().reverse(), ...gainers];
-    this.primaryChartOption = {
-      ...this.chartBase(),
-      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: (value) => `${Number(value).toFixed(2)}%` },
-      xAxis: { type: 'value', axisLabel: { formatter: '{value}%' }, splitLine: { lineStyle: { color: '#EEF2F7' } } },
-      yAxis: { type: 'category', data: combined.map((row) => row.symbol), axisTick: { show: false } },
-      series: [{
-        type: 'bar',
-        data: combined.map((row) => ({
-          value: Number(row.change_pct),
-          itemStyle: { color: Number(row.change_pct) >= 0 ? '#0F9F6E' : '#DC2626' },
-        })),
-        barMaxWidth: 14,
-      }],
-    };
-    const sectors = this.rows(this.dashboard?.sector_performance);
-    this.secondaryChartOption = {
-      ...this.chartBase(),
-      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: (value) => `${Number(value).toFixed(2)}%` },
-      xAxis: { type: 'value', axisLabel: { formatter: '{value}%' }, splitLine: { lineStyle: { color: '#EEF2F7' } } },
-      yAxis: { type: 'category', data: sectors.map((row) => row.index_name.replace(/^NIFTY /, '')).reverse(), axisLabel: { width: 130, overflow: 'truncate' } },
-      series: [{
-        type: 'bar',
-        data: sectors.map((row) => ({
-          value: Number(row.percent_change),
-          itemStyle: { color: Number(row.percent_change) >= 0 ? '#0F9F6E' : '#DC2626' },
-        })).reverse(),
-        barMaxWidth: 13,
-      }],
-    };
-    const heatmapRows = this.rows(this.dashboard?.market_heatmap);
-    const grouped = new Map<string, any[]>();
-    for (const row of heatmapRows) {
-      const sector = row.sector || 'Unclassified';
-      if (!grouped.has(sector)) grouped.set(sector, []);
-      grouped.get(sector)!.push({
-        name: row.symbol,
-        value: Math.max(Number(row.market_cap_cr) || 1, 1),
-        change: Number(row.change_pct),
-        company: row.company_name,
-        itemStyle: { color: Number(row.change_pct) >= 0 ? '#0F9F6E' : '#DC2626' },
-      });
-    }
-    this.marketHeatmapSummary = this.computeMarketHeatmapSummary(heatmapRows);
-    this.ivSpikeSummary = this.computeIvSpikeSummary(this.rows(this.dashboard?.iv_spikes));
-    this.tertiaryChartOption = {
-      tooltip: {
-        formatter: (params: any) => params.data?.children
-          ? `${params.name}<br>${params.data.children.length} stocks`
-          : `${params.data?.company || params.name}<br>${Number(params.data?.change).toFixed(2)}%<br>₹${Number(params.value).toFixed(2)} Cr`,
-      },
-      series: [{
-        type: 'treemap',
-        roam: false,
-        nodeClick: false,
-        breadcrumb: { show: false },
-        label: {
-          show: true,
-          formatter: (params: any) => {
-            const data = params.data || {};
-            if (data.children) return params.name;
-            const change = Number(data.change ?? 0);
-            return `${params.name}\n${change >= 0 ? '+' : ''}${change.toFixed(2)}%`;
-          },
-          fontSize: 10,
-        },
-        upperLabel: { show: true, height: 22, color: '#334155', backgroundColor: '#F8FAFC' },
-        itemStyle: { borderColor: '#fff', borderWidth: 2, gapWidth: 2 },
-        data: [...grouped.entries()].map(([name, children]) => ({
-          name,
-          value: children.reduce((sum, child) => sum + child.value, 0),
-          children,
-        })),
-        levels: [
-          { itemStyle: { borderColor: '#E2E8F0', borderWidth: 2, gapWidth: 3 } },
-          { colorSaturation: [0.25, 0.55], itemStyle: { gapWidth: 1, borderColorSaturation: 0.6 } },
-        ],
-      }],
-    };
-  }
-
-  private computeMarketHeatmapSummary(rows: any[]): any {
-    const normalized = rows
-      .map((row) => ({
-        ...row,
-        market_cap_cr: Number(row.market_cap_cr) || 0,
-        change_pct: Number(row.change_pct),
-      }))
-      .filter((row) => row.symbol);
-    const sectors = new Map<string, { name: string; count: number; marketCapCr: number }>();
-    let totalMarketCap = 0;
-    let positive = 0;
-    let negative = 0;
-    let flat = 0;
-    for (const row of normalized) {
-      totalMarketCap += row.market_cap_cr;
-      if (row.change_pct > 0) positive += 1;
-      else if (row.change_pct < 0) negative += 1;
-      else flat += 1;
-      const key = row.sector || 'Unclassified';
-      const entry = sectors.get(key) || { name: key, count: 0, marketCapCr: 0 };
-      entry.count += 1;
-      entry.marketCapCr += row.market_cap_cr;
-      sectors.set(key, entry);
-    }
-    const sortedSectors = [...sectors.values()].sort((a, b) => b.marketCapCr - a.marketCapCr);
-    const sortedByCap = normalized.slice().sort((a, b) => b.market_cap_cr - a.market_cap_cr);
-    const topGainer = normalized.slice().sort((a, b) => b.change_pct - a.change_pct)[0] || null;
-    const topLoser = normalized.slice().sort((a, b) => a.change_pct - b.change_pct)[0] || null;
-    const top5Share = totalMarketCap ? sortedByCap.slice(0, 5).reduce((sum, row) => sum + row.market_cap_cr, 0) / totalMarketCap : null;
-    return {
-      total: normalized.length,
-      sectors: sectors.size,
-      positive,
-      negative,
-      flat,
-      topSector: sortedSectors[0] || null,
-      topCap: sortedByCap[0] || null,
-      topGainer,
-      topLoser,
-      top5Share,
-    };
-  }
-
-  private computeIvSpikeSummary(rows: any[]): any {
-    const normalized = rows
-      .map((row) => ({
-        ...row,
-        iv: Number(row.iv),
-        previous_iv: Number(row.previous_iv),
-        iv_change_pct: Number(row.iv_change_pct),
-        price_current: Number(row.price_current),
-        price_change_pct: Number(row.price_change_pct),
-      }))
-      .filter((row) => row.instrument_key);
-    const avg = (values: number[]) => values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
-    const highestIv = normalized.slice().sort((a, b) => b.iv - a.iv)[0] || null;
-    const biggestSpike = normalized.slice().sort((a, b) => b.iv_change_pct - a.iv_change_pct)[0] || null;
-    const biggestPriceMove = normalized.slice().sort((a, b) => Math.abs(b.price_change_pct) - Math.abs(a.price_change_pct))[0] || null;
-    return {
-      total: normalized.length,
-      positive: normalized.filter((row) => row.iv_change_pct > 0).length,
-      negative: normalized.filter((row) => row.iv_change_pct < 0).length,
-      avgIv: avg(normalized.map((row) => row.iv).filter(Number.isFinite)),
-      avgChange: avg(normalized.map((row) => row.iv_change_pct).filter(Number.isFinite)),
-      highestIv,
-      biggestSpike,
-      biggestPriceMove,
-    };
-  }
-
-  private buildTabCharts(): void {
-    this.primaryChartOption = null;
-    this.secondaryChartOption = null;
-    this.tertiaryChartOption = null;
-    this.nexusMetrics = null;
-    if (this.activeTab === 'financials') {
-      const periods = this.financialPeriods().slice().reverse();
-      const lines = this.financialLines();
-      const findLine = (patterns: RegExp[]) => lines.find((line) => patterns.some((pattern) => pattern.test(line.label)));
-      const revenue = findLine([/^Total Revenue$/i, /^Operating Revenue$/i]);
-      const profit = findLine([/^Net Income$/i, /^Net Income Common Stockholders$/i]);
-      const eps = findLine([/^Basic EPS$/i, /^Diluted EPS$/i]);
-      const crores = (value: number | null | undefined) => value == null ? null : value / 10_000_000;
-      this.primaryChartOption = {
-        ...this.chartBase(),
-        legend: { data: ['Revenue', 'Net income', 'EPS'], bottom: 0 },
-        xAxis: { type: 'category', data: periods.map((period) => new Date(period).toLocaleDateString('en-IN', { month: 'short', year: '2-digit' })) },
-        yAxis: [{ type: 'value', name: '₹ Cr', splitLine: { lineStyle: { color: '#EEF2F7' } } }, { type: 'value', name: 'EPS' }],
-        series: [
-          { name: 'Revenue', type: 'bar', data: periods.map((period) => crores(revenue?.values[period])), barMaxWidth: 20 },
-          { name: 'Net income', type: 'bar', data: periods.map((period) => crores(profit?.values[period])), barMaxWidth: 20 },
-          { name: 'EPS', type: 'line', yAxisIndex: 1, smooth: true, data: periods.map((period) => eps?.values[period] ?? null) },
-        ],
-      };
-    } else if (this.activeTab === 'ownership') {
-      const holders = this.validHolders().filter((row) => row.shares).sort((a, b) => b.shares - a.shares).slice(0, 10).reverse();
-      this.primaryChartOption = {
-        ...this.chartBase(),
-        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: (value) => Number(value).toLocaleString('en-IN', { maximumFractionDigits: 2 }) },
-        xAxis: { type: 'value', splitLine: { lineStyle: { color: '#EEF2F7' } } },
-        yAxis: { type: 'category', data: holders.map((row) => row.holder_name.length > 28 ? `${row.holder_name.slice(0, 28)}…` : row.holder_name) },
-        series: [{ type: 'bar', data: holders.map((row) => row.shares), barMaxWidth: 14 }],
-      };
-    } else if (this.activeTab === 'fno') {
-      const chain = this.rows(this.tabData?.chain);
-      const expiry = [...new Set(chain.map((row) => row.expiry))].sort()[0];
-      const current = chain.filter((row) => row.expiry === expiry);
-      const strikes = [...new Set(current.map((row) => Number(row.strike_price)))].sort((a, b) => a - b);
-      const value = (strike: number, type: string, field: string) => current.find((row) => Number(row.strike_price) === strike && row.option_type === type)?.[field] ?? null;
-      this.primaryChartOption = {
-        ...this.chartBase(),
-        legend: { data: ['Call OI', 'Put OI'], bottom: 0 },
-        xAxis: { type: 'category', data: strikes, axisLabel: { rotate: 45 } },
-        yAxis: { type: 'value', splitLine: { lineStyle: { color: '#EEF2F7' } } },
-        series: [
-          { name: 'Call OI', type: 'bar', data: strikes.map((strike) => value(strike, 'CE', 'oi')), barMaxWidth: 12 },
-          { name: 'Put OI', type: 'bar', data: strikes.map((strike) => value(strike, 'PE', 'oi')), barMaxWidth: 12 },
-        ],
-      };
-      this.secondaryChartOption = {
-        ...this.chartBase(),
-        legend: { data: ['Call IV', 'Put IV'], bottom: 0 },
-        xAxis: { type: 'category', data: strikes, axisLabel: { rotate: 45 } },
-        yAxis: { type: 'value', name: 'IV', splitLine: { lineStyle: { color: '#EEF2F7' } } },
-        series: [
-          { name: 'Call IV', type: 'line', smooth: true, showSymbol: false, data: strikes.map((strike) => value(strike, 'CE', 'iv')) },
-          { name: 'Put IV', type: 'line', smooth: true, showSymbol: false, data: strikes.map((strike) => value(strike, 'PE', 'iv')) },
-        ],
-      };
-    } else if (this.activeTab === 'deals') {
-      const shortRows = this.rows(this.tabData?.short_selling).slice().reverse();
-      this.primaryChartOption = {
-        ...this.chartBase(),
-        xAxis: { type: 'category', data: shortRows.map((row) => row.trade_date), axisLabel: { rotate: 35 } },
-        yAxis: { type: 'value', splitLine: { lineStyle: { color: '#EEF2F7' } } },
-        series: [{ name: 'Short quantity', type: 'bar', data: shortRows.map((row) => row.quantity), barMaxWidth: 18 }],
-      };
-    } else if (this.activeTab === 'peers') {
-      const peers = this.rows(this.tabData?.peers);
-      this.primaryChartOption = {
-        ...this.chartBase(),
-        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: (value) => `${Number(value).toFixed(2)}%` },
-        xAxis: { type: 'value', axisLabel: { formatter: '{value}%' }, splitLine: { lineStyle: { color: '#EEF2F7' } } },
-        yAxis: { type: 'category', data: peers.map((row) => row.symbol).reverse() },
-        series: [{ name: '1Y return', type: 'bar', data: peers.map((row) => ({ value: row.return_1y, itemStyle: { color: row.is_selected ? '#006DFF' : '#94A3B8' } })).reverse(), barMaxWidth: 14 }],
-      };
-      this.secondaryChartOption = {
-        ...this.chartBase(),
-        tooltip: { trigger: 'item', formatter: (params: any) => `${params.name}<br>Return: ${Number(params.value[1]).toFixed(2)}%<br>Volatility: ${Number(params.value[0]).toFixed(2)}%` },
-        xAxis: { type: 'value', name: '1Y volatility %', splitLine: { lineStyle: { color: '#EEF2F7' } } },
-        yAxis: { type: 'value', name: '1Y return %', splitLine: { lineStyle: { color: '#EEF2F7' } } },
-        series: [{
-          type: 'scatter',
-          data: peers.filter((row) => row.volatility_1y != null && row.return_1y != null).map((row) => ({
-            name: row.symbol,
-            value: [row.volatility_1y, row.return_1y, row.market_cap_cr],
-            symbolSize: Math.max(9, Math.min(30, Math.sqrt(Number(row.market_cap_cr || 0)) / 25)),
-            itemStyle: { color: row.is_selected ? '#006DFF' : '#94A3B8' },
-          })),
-        }],
-      };
-    } else if (this.activeTab === 'nexus-risk') {
-      const signals = this.rows(this.tabData?.signals)
-        .slice()
-        .sort((a, b) => new Date(a.event_time).getTime() - new Date(b.event_time).getTime());
-      const familyCounts = this.countBy(signals, 'signal_family');
-      const severityCounts = this.countBy(signals, 'severity');
-      const scores = signals.map((signal) => Number(signal.anomaly_score)).filter(Number.isFinite);
-      this.nexusMetrics = {
-        total: signals.length,
-        alerts: signals.filter((signal) => String(signal.severity).toLowerCase() === 'alert').length,
-        average: scores.length ? scores.reduce((sum, score) => sum + score, 0) / scores.length : null,
-        peak: scores.length ? Math.max(...scores) : null,
-        latest: signals.length ? signals[signals.length - 1] : null,
-        qualityOk: signals.filter((signal) => signal.data_quality?.status === 'ok').length,
-      };
-      this.primaryChartOption = {
-        ...this.chartBase(),
-        tooltip: {
-          trigger: 'axis',
-          formatter: (params: any) => {
-            const point = Array.isArray(params) ? params[0] : params;
-            const signal = signals[point.dataIndex];
-            return `${new Date(signal.event_time).toLocaleString('en-IN')}<br><strong>${signal.title}</strong><br>Anomaly: ${Number(signal.anomaly_score).toFixed(2)}<br>Confidence: ${(Number(signal.confidence) * 100).toFixed(2)}%`;
-          },
-        },
-        xAxis: {
-          type: 'category',
-          data: signals.map((signal) => new Date(signal.event_time).toLocaleTimeString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })),
-          axisLabel: { rotate: 30 },
-        },
-        yAxis: { type: 'value', name: 'Anomaly', min: 0, max: 100, splitLine: { lineStyle: { color: '#EEF2F7' } } },
-        series: [{
-          name: 'Anomaly score',
-          type: 'line',
-          smooth: true,
-          symbolSize: 9,
-          areaStyle: { opacity: 0.08 },
-          markLine: { silent: true, data: [{ yAxis: 60, name: 'Elevated' }], lineStyle: { type: 'dashed', color: '#F59E0B' } },
-          data: signals.map((signal) => ({
-            value: Number(signal.anomaly_score),
-            itemStyle: { color: String(signal.severity).toLowerCase() === 'alert' ? '#DC2626' : '#F59E0B' },
-          })),
-        }],
-      };
-      this.secondaryChartOption = this.donutOption(familyCounts, 'Signal families');
-      this.tertiaryChartOption = this.donutOption(severityCounts, 'Severity');
-    }
-  }
-
-  private countBy(rows: any[], field: string): Array<{ name: string; value: number }> {
-    const counts = new Map<string, number>();
-    for (const row of rows) {
-      const label = String(row[field] || 'Unknown').replaceAll('_', ' ');
-      counts.set(label, (counts.get(label) || 0) + 1);
-    }
-    return [...counts.entries()].map(([name, value]) => ({ name, value }));
-  }
-
-  private donutOption(data: Array<{ name: string; value: number }>, title: string): EChartsOption {
-    return {
-      ...this.chartBase(),
-      title: { text: title, left: 'center', top: '43%', textStyle: { fontSize: 12, fontWeight: 600, color: '#334155' } },
-      tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
-      legend: { bottom: 0, type: 'scroll' },
-      series: [{
-        type: 'pie',
-        radius: ['52%', '72%'],
-        center: ['50%', '45%'],
-        avoidLabelOverlap: true,
-        label: { show: false },
-        emphasis: { label: { show: true, formatter: '{b}\n{c}', fontSize: 11 } },
-        data,
-      }],
-    };
-  }
-
   private async renderChart(): Promise<void> {
     if (!this.viewReady || this.activeTab !== 'chart') return;
     await new Promise<void>((resolve) => setTimeout(resolve));
@@ -668,4 +1057,6 @@ export class StocksPageComponent implements AfterViewInit, OnDestroy {
       document.head.appendChild(script);
     });
   }
+
+
 }

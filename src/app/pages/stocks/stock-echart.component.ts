@@ -4,12 +4,13 @@ import * as echarts from 'echarts';
 @Component({
   selector: 'app-stock-echart',
   standalone: true,
-  template: '<div #chart class="ae-stock-echart" role="img" [attr.aria-label]="label"></div>',
-  styles: [':host,.ae-stock-echart{display:block;width:100%;height:100%;min-height:280px}'],
+  template: '<div #chart class="ae-stock-echart" role="img" [attr.aria-label]="label" [style.min-height]="minHeight"></div>',
+  styles: [':host,.ae-stock-echart{display:block;width:100%;height:100%}'],
 })
 export class StockEchartComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input({ required: true }) option: echarts.EChartsOption = {};
   @Input() label = 'Stock data chart';
+  @Input() minHeight = '280px';
   @ViewChild('chart') private chartElement!: ElementRef<HTMLDivElement>;
 
   private chart?: echarts.ECharts;
