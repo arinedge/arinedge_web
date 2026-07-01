@@ -1,7 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, inject } from '@angular/core';
-import * as echarts from 'echarts';
 import { MarketDataService } from '../../shared/services/market-data';
+import { NseStockDatafeed } from './tradingview-datafeed';
+
+declare global {
+  interface Window {
+    TradingView?: {
+      widget: new (options: Record<string, unknown>) => { remove: () => void };
+    };
+  }
+}
 
 @Component({
   selector: 'app-dashboard-page',
@@ -30,28 +38,22 @@ import { MarketDataService } from '../../shared/services/market-data';
         </div>
       </div>
 
-      <div class="row g-3">
-        <div class="col-12 col-xl-8">
-          <div class="ae-card ae-chart-card">
-            <div class="ae-card-head">
-              <div>
-                <h3 class="h5 mb-1">Market stress timeline</h3>
-                <p class="text-muted mb-0">Template-aligned line chart showing stress and volatility pressure.</p>
-              </div>
-              <span class="ae-chip px-3 py-2">ECharts</span>
+      <div class="ae-card ae-trading-chart-card">
+        <div class="ae-card-head">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <h3 class="h5 mb-0">NSE advanced chart</h3>
+              <span class="ae-chip">Search enabled</span>
+              <span class="ae-chip ae-chip-muted">EOD</span>
             </div>
-            <div #stressChart class="ae-chart"></div>
+            <p class="text-muted mb-0">Search NSE symbols and load verified OHLCV history from the stock_prices table. Indicators, drawings, chart types, and templates are available in the toolbar.</p>
           </div>
         </div>
-        <div class="col-12 col-xl-4">
-          <div class="ae-card ae-chart-card">
-            <div class="ae-card-head">
-              <div>
-                <h3 class="h5 mb-1">Signal mix</h3>
-                <p class="text-muted mb-0">Current family distribution.</p>
-              </div>
-            </div>
-            <div #mixChart class="ae-chart"></div>
+        <div class="ae-trading-chart-shell">
+          <div #advancedChart class="ae-trading-chart" aria-label="Searchable NSE advanced financial chart"></div>
+          <div *ngIf="chartError" class="ae-chart-error">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>{{ chartError }}</span>
           </div>
         </div>
       </div>
@@ -97,8 +99,7 @@ import { MarketDataService } from '../../shared/services/market-data';
   `,
 })
 export class DashboardPageComponent implements AfterViewInit, OnDestroy {
-  @ViewChild('stressChart') private stressChart!: ElementRef<HTMLDivElement>;
-  @ViewChild('mixChart') private mixChart!: ElementRef<HTMLDivElement>;
+  @ViewChild('advancedChart') private advancedChart!: ElementRef<HTMLDivElement>;
 
   readonly marketRows: any[] = [];
   readonly kpis = [
@@ -110,10 +111,10 @@ export class DashboardPageComponent implements AfterViewInit, OnDestroy {
 
   marketStatus = 'Loading';
   lastUpdated = 'now';
+  chartError = '';
 
   private readonly marketData = inject(MarketDataService);
-  private stress?: echarts.ECharts;
-  private mix?: echarts.ECharts;
+  private chartWidget?: { remove: () => void };
 
   constructor() {
     this.marketData.marketData$.subscribe((data) => {
@@ -123,42 +124,64 @@ export class DashboardPageComponent implements AfterViewInit, OnDestroy {
     });
   }
 
-  ngAfterViewInit(): void {
-    this.stress = echarts.init(this.stressChart.nativeElement);
-    this.mix = echarts.init(this.mixChart.nativeElement);
-    this.stress.setOption({
-      color: ['#006DFF', '#F59E0B'],
-      tooltip: { trigger: 'axis' },
-      grid: { left: 40, right: 16, top: 24, bottom: 28 },
-      xAxis: { type: 'category', boundaryGap: false, data: ['09:15', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00'], axisLabel: { color: '#64748B' } },
-      yAxis: { type: 'value', min: 0, max: 100, splitLine: { lineStyle: { color: '#EEF2F7' } }, axisLabel: { color: '#64748B' } },
-      series: [
-        { name: 'Stress score', type: 'line', smooth: true, symbolSize: 7, data: [34, 39, 48, 54, 62, 66, 62], lineStyle: { width: 3 } },
-        { name: 'Volatility', type: 'line', smooth: true, symbolSize: 7, data: [28, 35, 37, 52, 57, 61, 59], lineStyle: { width: 3 } },
-      ],
-    });
-    this.mix.setOption({
-      color: ['#006DFF', '#009DFF', '#0F9F6E', '#F59E0B', '#DC2626'],
-      tooltip: { trigger: 'item' },
-      series: [{ type: 'pie', radius: ['45%', '70%'], center: ['50%', '45%'], label: { formatter: '{b}' }, data: [
-        { value: 26, name: 'Options' },
-        { value: 18, name: 'News' },
-        { value: 14, name: 'Risk' },
-        { value: 10, name: 'Flow' },
-        { value: 8, name: 'Quality' },
-      ] }],
-    });
-    window.addEventListener('resize', this.onResize);
+  async ngAfterViewInit(): Promise<void> {
+    try {
+      await this.loadChartLibrary();
+      if (!window.TradingView) throw new Error('TradingView Advanced Charts did not initialize.');
+
+      this.chartWidget = new window.TradingView.widget({
+        container: this.advancedChart.nativeElement,
+        library_path: '/charting_library/',
+        datafeed: new NseStockDatafeed(),
+        symbol: 'NSE:HDFCBANK',
+        interval: '1D',
+        locale: 'en',
+        timezone: 'Asia/Kolkata',
+        theme: 'light',
+        autosize: true,
+        fullscreen: false,
+        client_id: 'arinedge.com',
+        user_id: 'dashboard_user',
+        enabled_features: ['header_in_fullscreen_mode'],
+        disabled_features: ['use_localstorage_for_settings'],
+        favorites: {
+          intervals: ['1D', '1W', '1M'],
+        },
+        loading_screen: { backgroundColor: '#ffffff', foregroundColor: '#006dff' },
+        overrides: {
+          'paneProperties.background': '#ffffff',
+          'paneProperties.vertGridProperties.color': '#eef2f7',
+          'paneProperties.horzGridProperties.color': '#eef2f7',
+          'scalesProperties.textColor': '#64748b',
+        },
+      });
+    } catch (error) {
+      this.chartError = error instanceof Error ? error.message : 'Unable to initialize the advanced chart.';
+    }
   }
 
   ngOnDestroy(): void {
-    window.removeEventListener('resize', this.onResize);
-    this.stress?.dispose();
-    this.mix?.dispose();
+    this.chartWidget?.remove();
   }
 
-  private readonly onResize = () => {
-    this.stress?.resize();
-    this.mix?.resize();
-  };
+  private loadChartLibrary(): Promise<void> {
+    if (window.TradingView) return Promise.resolve();
+
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector<HTMLScriptElement>('script[data-tradingview-library]');
+      if (existing) {
+        existing.addEventListener('load', () => resolve(), { once: true });
+        existing.addEventListener('error', () => reject(new Error('Unable to load Advanced Charts assets.')), { once: true });
+        return;
+      }
+
+      const script = document.createElement('script');
+      script.src = '/charting_library/charting_library.standalone.js';
+      script.async = true;
+      script.dataset['tradingviewLibrary'] = 'true';
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error('Unable to load Advanced Charts assets.'));
+      document.head.appendChild(script);
+    });
+  }
 }

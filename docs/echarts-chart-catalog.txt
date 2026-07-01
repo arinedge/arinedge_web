@@ -1,0 +1,88 @@
+Apache ECharts chart catalog and intended ArinEdge usage
+Source: https://echarts.apache.org/examples/en/index.html
+Reference example: https://echarts.apache.org/examples/en/editor.html?c=treemap-visual
+
+CORE SERIES TYPES
+
+Line / Area
+Usage: time series, returns, prices, volatility, IV curves, anomaly scores, cumulative breadth.
+
+Bar / Stacked Bar / Diverging Bar / Waterfall
+Usage: gainers versus losers, peer returns, financial statements, OI, volumes, attribution.
+
+Pie / Doughnut / Rose
+Usage: compact categorical composition such as signal family or severity. Avoid for many categories.
+
+Scatter / Bubble / Effect Scatter
+Usage: risk-return maps, valuation versus growth, anomaly versus confidence, three-variable peer comparison.
+
+Candlestick
+Usage: OHLC financial data. Prefer TradingView for the interactive stock workspace.
+
+Heatmap / Calendar Heatmap
+Usage: sector-by-period returns, correlation matrices, event density, daily activity.
+
+Treemap
+Usage: market or sector heatmaps where rectangle size is market cap/volume and color is return.
+
+Sunburst
+Usage: hierarchical sector -> industry -> company composition when hierarchy is the main question.
+
+Radar
+Usage: small-number multi-factor profiles. Avoid when exact comparisons matter.
+
+Boxplot
+Usage: return, volatility, valuation, or spread distributions and outlier detection.
+
+Graph / Network
+Usage: entity, supplier, competitor, event, and relationship networks.
+
+Sankey
+Usage: flow between sectors, participants, events, or capital categories.
+
+Tree
+Usage: explicit ownership, corporate, sector, or taxonomy hierarchies.
+
+Parallel Coordinates
+Usage: multidimensional stock screening across valuation, momentum, quality, risk, and liquidity.
+
+Gauge
+Usage: one bounded score such as stress or data quality. Use sparingly.
+
+Funnel
+Usage: staged conversion/process data; generally not appropriate for stock analytics.
+
+Map / Lines
+Usage: geographic revenue/exposure and directional geographic flows when coordinates exist.
+
+Pictorial Bar
+Usage: editorial storytelling only; avoid in dense analytical workspaces.
+
+Theme River
+Usage: changing topic/signal composition over time.
+
+Custom Series
+Usage: specialized payoff, range, event-band, or market-profile visuals when standard series are insufficient.
+
+HIGH-VALUE COMPOSITIONS
+
+Mixed bar + line: financial revenue/profit with EPS or margin.
+Stacked area: component evolution over time.
+Visual-map treemap: market cap sized, return colored market heatmap.
+Matrix heatmap: sector performance by horizon/date.
+Risk-return bubble: volatility x return, bubble size market cap.
+Dual-sided bar: calls versus puts, buys versus sells.
+MarkLine / MarkArea: thresholds, spot, ATM, event windows, and risk bands.
+DataZoom: long time series and dense strike/period views.
+Small multiples: comparable charts across a limited set of sectors or signals.
+
+SELECTION RULES
+
+Use the smallest chart that answers one clear question.
+Keep exact values in tables or tooltips.
+Do not chart absent or fabricated data.
+Reuse ArinEdge colors and light surfaces.
+Limit pies/doughnuts to a few categories.
+Prefer bar charts over radar charts for precise comparison.
+Prefer treemaps only when both hierarchy and magnitude matter.
+Always show freshness, units, and neutral non-advisory labels.

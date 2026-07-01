@@ -54,6 +54,56 @@ interface InsightItem {
   tone?: 'neutral' | 'positive' | 'warning' | 'danger';
 }
 
+type RailTone = 'primary' | 'success' | 'danger' | 'warning' | 'neutral';
+
+interface RailMetricTile {
+  label: string;
+  value: string;
+  subtext: string;
+  tone: RailTone;
+}
+
+interface RailLadderRow {
+  label: string;
+  value: string;
+  strength: number;
+  tone: RailTone;
+  highlight?: boolean;
+}
+
+interface RailStatItem {
+  label: string;
+  value: string;
+}
+
+interface RailCueCard {
+  name: string;
+  description: string;
+  value: string;
+  chip: string;
+  tone: RailTone;
+  progress?: number;
+}
+
+interface IntelligenceRailViewModel {
+  available: boolean;
+  freshnessLabel: string;
+  freshnessTone: RailTone;
+  summaryLabel: string;
+  summaryText: string;
+  pinRisk: number;
+  miniMetrics: RailMetricTile[];
+  ladderRows: RailLadderRow[];
+  oiBalanceLabel: string;
+  oiBalanceTone: RailTone;
+  callOiValue: string;
+  putOiValue: string;
+  callOiShare: number;
+  putOiShare: number;
+  lowerStats: RailStatItem[];
+  fallbackMessage: string;
+}
+
 interface OiMover {
   strike: number;
   side: 'CE' | 'PE';
@@ -487,6 +537,87 @@ export class OptionsPageComponent implements OnInit, OnDestroy {
     this.chainDensity() === 'greeks' && (this.hasGammaValues() || this.hasVegaValues()),
   );
 
+  readonly intelligenceRail = computed<IntelligenceRailViewModel>(() => {
+    const chain = this.chainRows();
+    const p = this.positioning();
+    const spot = this.underlyingPrice();
+    const summary = this.buildStructureSummary(p, spot);
+    const totalOi = p.totalCallOi + p.totalPutOi;
+    const callOiShare = totalOi > 0 ? (p.totalCallOi / totalOi) * 100 : 0;
+    const putOiShare = totalOi > 0 ? (p.totalPutOi / totalOi) * 100 : 0;
+    const miniMetrics: RailMetricTile[] = [
+      {
+        label: 'Call wall',
+        value: p.nearestResistance != null ? this.formatNumber(p.nearestResistance, 0) : '—',
+        subtext: p.nearestResistance != null ? `${Math.round(p.callWallStrength)} strength` : 'Wall unavailable',
+        tone: 'danger',
+      },
+      {
+        label: 'Put wall',
+        value: p.nearestSupport != null ? this.formatNumber(p.nearestSupport, 0) : '—',
+        subtext: p.nearestSupport != null ? `${Math.round(p.putWallStrength)} strength` : 'Wall unavailable',
+        tone: 'success',
+      },
+      {
+        label: 'Max pain',
+        value: p.maxPain != null ? this.formatNumber(p.maxPain, 0) : '—',
+        subtext: this.getMaxPainDistance(spot, p.maxPain),
+        tone: 'warning',
+      },
+    ];
+    const ladderRows: RailLadderRow[] = [
+      ...(p.nearestResistance != null ? [{
+        label: 'Call wall',
+        value: this.formatNumber(p.nearestResistance, 0),
+        strength: this.normalizeProgress(p.callWallStrength),
+        tone: 'danger' as RailTone,
+      }] : []),
+      ...(spot != null ? [{
+        label: 'Spot',
+        value: this.formatNumber(spot, 2),
+        strength: 100,
+        tone: 'primary' as RailTone,
+        highlight: true,
+      }] : []),
+      ...(p.maxPain != null ? [{
+        label: 'Max pain',
+        value: this.formatNumber(p.maxPain, 0),
+        strength: this.normalizeProgress(Math.max(26, p.pinRisk)),
+        tone: 'warning' as RailTone,
+      }] : []),
+      ...(p.nearestSupport != null ? [{
+        label: 'Support',
+        value: this.formatNumber(p.nearestSupport, 0),
+        strength: this.normalizeProgress(p.putWallStrength),
+        tone: 'success' as RailTone,
+      }] : []),
+    ];
+
+    return {
+      available: Boolean(chain.length && spot != null),
+      freshnessLabel: this.getFreshnessChipLabel(p.freshness),
+      freshnessTone: this.getFreshnessTone(p.freshness),
+      summaryLabel: summary.label,
+      summaryText: summary.text,
+      pinRisk: Math.round(p.pinRisk),
+      miniMetrics,
+      ladderRows,
+      oiBalanceLabel: p.oiBalance,
+      oiBalanceTone: this.getOiBalanceTone(p.oiBalance),
+      callOiValue: this.formatCompact(p.totalCallOi),
+      putOiValue: this.formatCompact(p.totalPutOi),
+      callOiShare,
+      putOiShare,
+      lowerStats: [
+        { label: 'PCR', value: p.pcr ? p.pcr.toFixed(2) : '—' },
+        { label: 'Resistance', value: p.nearestResistance != null ? this.formatNumber(p.nearestResistance, 0) : '—' },
+        { label: 'Support', value: p.nearestSupport != null ? this.formatNumber(p.nearestSupport, 0) : '—' },
+        { label: 'Liquidity', value: p.liquidityWarnings ? `${p.liquidityWarnings} warnings` : 'Clean' },
+      ],
+      fallbackMessage: 'Positioning data unavailable for selected expiry.',
+    };
+  });
+
   readonly positioningItems = computed<InsightItem[]>(() => {
     const p = this.positioning();
     const spot = this.underlyingPrice();
@@ -519,6 +650,74 @@ export class OptionsPageComponent implements OnInit, OnDestroy {
       { label: 'Freshness', value: this.describeFreshness(p.freshness), note: 'Snapshot state' },
     ];
   });
+
+  readonly quantCueCards = computed<RailCueCard[]>(() => {
+    const p = this.positioning();
+    return [
+      {
+        name: 'PCR regime',
+        description: 'OI-based reading',
+        value: this.getPcrRegime(p.pcr).replace(' positioning', ''),
+        chip: p.pcr ? p.pcr.toFixed(2) : '—',
+        tone: this.getOiBalanceTone(p.oiBalance),
+      },
+      {
+        name: 'Skew',
+        description: p.ivSkew != null ? this.describeSkew(p.ivSkew) : 'IV unavailable',
+        value: p.ivSkew != null ? `${p.ivSkew.toFixed(1)} pts` : '—',
+        chip: this.getSkewLabel(p.ivSkew),
+        tone: p.ivSkew == null ? 'neutral' : Math.abs(p.ivSkew) > 1.5 ? 'warning' : 'neutral',
+      },
+      {
+        name: 'Breakout pressure',
+        description: 'Proxy from walls and OI slope',
+        value: `${Math.round(p.breakoutPressure)}%`,
+        chip: this.getPressureLabel(p.breakoutPressure),
+        tone: p.breakoutPressure >= 65 ? 'danger' : p.breakoutPressure >= 40 ? 'warning' : 'primary',
+        progress: this.normalizeProgress(p.breakoutPressure),
+      },
+      {
+        name: 'Pinning zone',
+        description: 'Spot near OI concentration',
+        value: p.pinRisk >= 70 ? 'Active' : 'Loose',
+        chip: `${Math.round(p.pinRisk)}%`,
+        tone: p.pinRisk >= 70 ? 'primary' : 'neutral',
+        progress: this.normalizeProgress(p.pinRisk),
+      },
+      {
+        name: 'Support wall',
+        description: 'Nearest PE support',
+        value: p.nearestSupport != null ? this.formatNumber(p.nearestSupport, 0) : '—',
+        chip: p.nearestSupport != null ? `${Math.round(p.putWallStrength)}%` : '—',
+        tone: 'success',
+        progress: p.nearestSupport != null ? this.normalizeProgress(p.putWallStrength) : undefined,
+      },
+      {
+        name: 'Resistance wall',
+        description: 'Nearest CE resistance',
+        value: p.nearestResistance != null ? this.formatNumber(p.nearestResistance, 0) : '—',
+        chip: p.nearestResistance != null ? `${Math.round(p.callWallStrength)}%` : '—',
+        tone: 'danger',
+        progress: p.nearestResistance != null ? this.normalizeProgress(p.callWallStrength) : undefined,
+      },
+      {
+        name: 'Volatility pressure',
+        description: 'Current ATM IV',
+        value: p.atmIv != null ? `${p.atmIv.toFixed(1)}%` : '—',
+        chip: this.getVolatilityPressure(p.atmIv),
+        tone: p.atmIv != null && p.atmIv > 28 ? 'warning' : 'neutral',
+      },
+      {
+        name: 'Freshness',
+        description: p.freshness === 'unknown' ? 'Snapshot state unavailable' : 'Snapshot state',
+        value: this.describeFreshness(p.freshness),
+        chip: this.getFreshnessChipLabel(p.freshness),
+        tone: this.getFreshnessTone(p.freshness),
+      },
+    ];
+  });
+
+  readonly quantCueNote = computed(() => this.buildStructureNote(this.positioning(), this.underlyingPrice()));
 
   readonly oiSummaryItems = computed(() => {
     const p = this.positioning();
@@ -1419,6 +1618,12 @@ export class OptionsPageComponent implements OnInit, OnDestroy {
     return `${Math.abs(diff).toFixed(2)} ${direction} max pain`;
   }
 
+  getMaxPainDistance(spot: number | null, maxPain: number | null): string {
+    if (spot == null || maxPain == null) return 'Distance unavailable';
+    const diff = Math.abs(spot - maxPain);
+    return `${this.formatNumber(diff, 2)} away`;
+  }
+
   getPcrRegime(pcr: number): string {
     if (!pcr) return 'Waiting for OI totals';
     if (pcr < 0.8) return 'Call-heavy positioning';
@@ -1643,11 +1848,129 @@ export class OptionsPageComponent implements OnInit, OnDestroy {
     return 'Flat skew';
   }
 
+  getSkewLabel(skew: number | null): string {
+    if (skew == null) return 'Unavailable';
+    return this.describeSkew(skew);
+  }
+
+  getVolatilityPressure(atmIv: number | null): string {
+    if (atmIv == null) return 'Unavailable';
+    if (atmIv > 28) return 'Elevated';
+    if (atmIv > 18) return 'Rising';
+    return 'Calm';
+  }
+
+  getRailToneColor(tone: RailTone): string {
+    if (tone === 'primary') return 'var(--ae-blue)';
+    if (tone === 'success') return '#15803d';
+    if (tone === 'danger') return '#b91c1c';
+    if (tone === 'warning') return '#b45309';
+    return 'var(--ae-muted)';
+  }
+
+  getRailToneSoftColor(tone: RailTone): string {
+    if (tone === 'primary') return 'rgba(0, 109, 255, 0.12)';
+    if (tone === 'success') return 'rgba(22, 163, 74, 0.12)';
+    if (tone === 'danger') return 'rgba(220, 38, 38, 0.10)';
+    if (tone === 'warning') return 'rgba(245, 158, 11, 0.12)';
+    return '#f8fafc';
+  }
+
   private describeFreshness(state: FreshnessState): string {
     if (state === 'fresh') return 'Fresh snapshot';
     if (state === 'delayed') return 'Slightly delayed';
     if (state === 'stale') return 'Snapshot getting stale';
     return 'Awaiting snapshot';
+  }
+
+  private getFreshnessChipLabel(state: FreshnessState): string {
+    if (state === 'fresh') return 'Fresh';
+    if (state === 'delayed') return 'Delayed';
+    if (state === 'stale') return 'Stale';
+    return 'Unknown';
+  }
+
+  private getFreshnessTone(state: FreshnessState): RailTone {
+    if (state === 'fresh') return 'success';
+    if (state === 'delayed') return 'warning';
+    if (state === 'stale') return 'danger';
+    return 'neutral';
+  }
+
+  private getOiBalanceTone(balance: PositioningSummary['oiBalance']): RailTone {
+    if (balance === 'Put-heavy') return 'success';
+    if (balance === 'Call-heavy') return 'danger';
+    return 'primary';
+  }
+
+  private getPressureLabel(value: number): string {
+    if (value >= 70) return 'High';
+    if (value >= 40) return 'Medium';
+    return 'Low';
+  }
+
+  private buildStructureSummary(positioning: PositioningSummary, spot: number | null): { label: string; text: string } {
+    if (spot == null) {
+      return {
+        label: 'Weak positioning signal',
+        text: 'Positioning data is not available for this expiry yet.',
+      };
+    }
+    const nearMaxPain = positioning.maxPain != null && Math.abs(spot - positioning.maxPain) <= Math.max(1, this.strikeInterval() || 1);
+    const nearWall = this.getNearestWallDistance(spot, positioning.nearestResistance, positioning.nearestSupport) <= Math.max(1, this.strikeInterval() || 1);
+    if (positioning.pinRisk >= 85) {
+      return {
+        label: 'High pin risk',
+        text: 'Spot is sitting inside the max pain and wall cluster, so expiry magnetism is elevated.',
+      };
+    }
+    if (positioning.oiBalance === 'Balanced' && (nearMaxPain || nearWall)) {
+      return {
+        label: 'Balanced, but pinned',
+        text: 'PCR is balanced while spot sits close to max pain and the nearest wall cluster.',
+      };
+    }
+    if (positioning.oiBalance === 'Put-heavy' && positioning.breakoutPressure >= 55) {
+      return {
+        label: 'Put-heavy pressure',
+        text: 'Put OI leads the tape, with enough wall concentration to keep downside defense relevant.',
+      };
+    }
+    if (positioning.oiBalance === 'Call-heavy' && positioning.breakoutPressure >= 55) {
+      return {
+        label: 'Call-heavy pressure',
+        text: 'Call OI dominates nearby levels, so upside supply remains the cleaner read.',
+      };
+    }
+    if (positioning.breakoutPressure >= 70) {
+      return {
+        label: 'Breakout pressure rising',
+        text: 'Spot is leaning into nearby walls and the structure is tightening around active strikes.',
+      };
+    }
+    if (positioning.oiBalance === 'Balanced') {
+      return {
+        label: 'Structure neutral',
+        text: 'Positioning is broadly balanced, with no strong OI skew forcing a one-sided read yet.',
+      };
+    }
+    return {
+      label: 'Weak positioning signal',
+      text: 'Open interest is present, but the current wall and pin setup does not yet form a strong directional story.',
+    };
+  }
+
+  private buildStructureNote(positioning: PositioningSummary, spot: number | null): string {
+    if (spot == null) return 'Read: positioning data unavailable for selected expiry.';
+    const summary = this.buildStructureSummary(positioning, spot).label.toLowerCase();
+    const resistance = positioning.nearestResistance != null ? this.formatNumber(positioning.nearestResistance, 0) : '—';
+    const support = positioning.nearestSupport != null ? this.formatNumber(positioning.nearestSupport, 0) : '—';
+    return `Read: ${summary}. Clean watch levels are ${resistance} resistance and ${support} support.`;
+  }
+
+  private normalizeProgress(value: number): number {
+    if (!Number.isFinite(value) || value <= 0) return 0;
+    return Math.max(8, Math.min(100, Math.round(value)));
   }
 
   private describeRegime(positioning: PositioningSummary): string {

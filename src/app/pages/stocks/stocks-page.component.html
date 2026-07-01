@@ -1,0 +1,473 @@
+<section class="ae-page ae-stocks-page">
+  <div class="ae-section-title">
+    <div>
+      <p class="ae-eyebrow">Stock Intelligence</p>
+      <h3>{{ symbol ? (workspace?.identity?.company_name || symbol) : 'Stocks dashboard' }}</h3>
+      <p class="ae-muted">
+        {{ symbol ? 'Price, financial, ownership, event, derivatives, and risk context from verified sources.' : 'Search the NSE universe or review the latest market-wide stock activity.' }}
+      </p>
+    </div>
+    <button *ngIf="symbol" class="btn btn-sm btn-outline-secondary" type="button" (click)="backToMarket()">
+      <i class="fa-solid fa-arrow-left"></i> Market dashboard
+    </button>
+  </div>
+
+  <div class="ae-stock-search-wrap">
+    <div class="ae-stock-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input
+        type="search"
+        [ngModel]="query"
+        (ngModelChange)="onSearchInput($event)"
+        placeholder="Search by NSE symbol or company name"
+        autocomplete="off"
+      />
+      <span *ngIf="searching" class="spinner-border spinner-border-sm"></span>
+    </div>
+    <div *ngIf="searchOpen" class="ae-stock-results ae-card">
+      <button *ngFor="let item of searchResults" type="button" (click)="selectStock(item)">
+        <strong>{{ item.symbol }}</strong>
+        <span>{{ item.company_name }}</span>
+        <small>{{ item.sector || 'NSE Equity' }}</small>
+      </button>
+      <p *ngIf="!searching && !searchResults.length" class="ae-muted mb-0 p-3">No matching stocks found.</p>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="ae-card ae-state-card">
+    <span class="spinner-border spinner-border-sm"></span> Loading verified stock data…
+  </div>
+  <div *ngIf="error && !loading" class="ae-card ae-state-card text-danger">
+    <i class="fa-solid fa-triangle-exclamation"></i> {{ error }}
+  </div>
+
+  <ng-container *ngIf="dashboard && !loading">
+    <div class="row g-3 mb-3">
+      <div class="col-6 col-xl-3">
+        <div class="ae-card ae-kpi"><div><span class="text-muted small">Tracked stocks</span><strong>{{ dashboard.summary?.tracked_stocks | number }}</strong><small>stock_info</small></div></div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="ae-card ae-kpi"><div><span class="text-muted small">F&O universe</span><strong>{{ dashboard.summary?.fno_stocks | number }}</strong><small>NSE listed</small></div></div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="ae-card ae-kpi"><div><span class="text-muted small">Prices as of</span><strong class="ae-kpi-date">{{ dashboard.summary?.prices_as_of || '—' }}</strong><small>Daily OHLCV</small></div></div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="ae-card ae-kpi"><div><span class="text-muted small">Market snapshot</span><strong class="ae-kpi-date">{{ dashboard.as_of || '—' }}</strong><small>Latest ranking date</small></div></div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div *ngIf="secondaryChartOption" class="col-12">
+        <div class="ae-card ae-market-chart-panel ae-sector-panel">
+          <div class="ae-card-head"><div><h3 class="h5 mb-1">Sector performance</h3><p class="text-muted mb-0">Latest NSE sector-index movement.</p></div></div>
+          <app-stock-echart [option]="secondaryChartOption" label="NSE sector performance"></app-stock-echart>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="tertiaryChartOption" class="row g-3 mb-3">
+      <div class="col-12">
+        <div class="ae-card ae-market-heatmap-panel">
+          <div class="ae-card-head">
+            <div>
+              <h3 class="h5 mb-1">Market heatmap</h3>
+              <p class="text-muted mb-0">Market cap weighted view with sector concentration and price breadth.</p>
+            </div>
+            <div class="ae-heatmap-headline">
+              <span *ngIf="marketHeatmapSummary?.total">{{ marketHeatmapSummary.total }} names</span>
+              <span *ngIf="marketHeatmapSummary?.sectors">{{ marketHeatmapSummary.sectors }} sectors</span>
+              <span *ngIf="marketHeatmapSummary?.top5Share !== null">Top 5: {{ marketHeatmapSummary.top5Share * 100 | number:'1.2-2' }}%</span>
+            </div>
+          </div>
+          <div class="ae-heatmap-summary">
+            <article>
+              <span>Breadth</span>
+              <strong>{{ marketHeatmapSummary?.positive || 0 }} up / {{ marketHeatmapSummary?.negative || 0 }} down</strong>
+              <small>{{ marketHeatmapSummary?.flat || 0 }} unchanged</small>
+            </article>
+            <article>
+              <span>Largest company</span>
+              <strong>{{ marketHeatmapSummary?.topCap?.symbol || '—' }}</strong>
+              <small>{{ marketHeatmapSummary?.topCap?.company_name || 'No company label' }}</small>
+            </article>
+            <article>
+              <span>Leading sector</span>
+              <strong>{{ marketHeatmapSummary?.topSector?.name || '—' }}</strong>
+              <small>{{ marketHeatmapSummary?.topSector?.count || 0 }} names</small>
+            </article>
+            <article>
+              <span>Top mover</span>
+              <strong [class.text-success]="(marketHeatmapSummary?.topGainer?.change_pct || 0) > 0">{{ marketHeatmapSummary?.topGainer?.symbol || '—' }}</strong>
+              <small>{{ marketHeatmapSummary?.topGainer?.change_pct === null || marketHeatmapSummary?.topGainer?.change_pct === undefined ? '—' : ((marketHeatmapSummary?.topGainer?.change_pct > 0 ? '+' : '') + (marketHeatmapSummary?.topGainer?.change_pct | number:'1.2-2') + '%') }}</small>
+            </article>
+          </div>
+          <div class="ae-heatmap-body">
+            <app-stock-echart [option]="tertiaryChartOption" label="Stock market treemap heatmap"></app-stock-echart>
+            <aside class="ae-heatmap-rail">
+              <div class="ae-heatmap-rail-head">
+                <h4>Concentration snapshot</h4>
+                <p>Largest names and sector clusters in the current breadth window</p>
+              </div>
+              <div class="ae-heatmap-rail-list">
+                <article *ngIf="marketHeatmapSummary?.topCap">
+                  <div>
+                    <span>Largest cap</span>
+                    <strong>{{ marketHeatmapSummary.topCap.company_name }}</strong>
+                    <small>{{ marketHeatmapSummary.topCap.symbol }} · {{ marketHeatmapSummary.topCap.sector || 'Unclassified' }}</small>
+                  </div>
+                  <strong>₹{{ marketHeatmapSummary.topCap.market_cap_cr | number:'1.2-2' }} Cr</strong>
+                </article>
+                <article *ngIf="marketHeatmapSummary?.topGainer">
+                  <div>
+                    <span>Strongest mover</span>
+                    <strong>{{ marketHeatmapSummary.topGainer.company_name }}</strong>
+                    <small>{{ marketHeatmapSummary.topGainer.symbol }} · {{ marketHeatmapSummary.topGainer.sector || 'Unclassified' }}</small>
+                  </div>
+                  <strong [class.text-success]="marketHeatmapSummary.topGainer.change_pct > 0">{{ marketHeatmapSummary.topGainer.change_pct > 0 ? '+' : '' }}{{ marketHeatmapSummary.topGainer.change_pct | number:'1.2-2' }}%</strong>
+                </article>
+                <article *ngIf="marketHeatmapSummary?.topLoser">
+                  <div>
+                    <span>Weakest mover</span>
+                    <strong>{{ marketHeatmapSummary.topLoser.company_name }}</strong>
+                    <small>{{ marketHeatmapSummary.topLoser.symbol }} · {{ marketHeatmapSummary.topLoser.sector || 'Unclassified' }}</small>
+                  </div>
+                  <strong class="text-danger">{{ marketHeatmapSummary.topLoser.change_pct > 0 ? '+' : '' }}{{ marketHeatmapSummary.topLoser.change_pct | number:'1.2-2' }}%</strong>
+                </article>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-12">
+        <div class="ae-card">
+          <div class="ae-card-head"><div><h3 class="h5 mb-1">Volume jumps</h3><p class="text-muted mb-0">Latest volume compared with the previous 20-session average.</p></div></div>
+          <div class="ae-market-rank-list"><button *ngFor="let row of rows(dashboard.volume_jumps)" type="button" (click)="selectStock(row)"><div><strong>{{ row.symbol }}</strong><span>{{ row.company_name || row.sector }}</span></div><div><strong>{{ row.volume_ratio | number:'1.2-2' }}×</strong><span>{{ row.volume | number }} shares</span></div></button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-12">
+        <div class="ae-card ae-iv-spike-panel">
+          <div class="ae-card-head">
+            <div>
+              <h3 class="h5 mb-1">IV spikes</h3>
+              <p class="text-muted mb-0">Option instruments with the sharpest implied-volatility repricing in the latest snapshot.</p>
+            </div>
+            <div class="ae-iv-headline">
+              <span *ngIf="ivSpikeSummary?.total">{{ ivSpikeSummary.total }} contracts</span>
+              <span *ngIf="ivSpikeSummary?.avgIv !== null">Avg IV {{ ivSpikeSummary.avgIv | number:'1.2-2' }}</span>
+              <span *ngIf="ivSpikeSummary?.avgChange !== null">Avg ΔIV {{ ivSpikeSummary.avgChange > 0 ? '+' : '' }}{{ ivSpikeSummary.avgChange | number:'1.2-2' }}%</span>
+            </div>
+          </div>
+          <div class="ae-iv-summary">
+            <article>
+              <span>Positive spikes</span>
+              <strong>{{ ivSpikeSummary?.positive || 0 }}</strong>
+              <small>{{ ivSpikeSummary?.negative || 0 }} cooled off</small>
+            </article>
+            <article *ngIf="ivSpikeSummary?.highestIv">
+              <span>Highest IV</span>
+              <strong>{{ instrumentLabel(ivSpikeSummary.highestIv.instrument_key) }}</strong>
+              <small>{{ ivSpikeSummary.highestIv.iv | number:'1.2-2' }} · {{ ivSpikeSummary.highestIv.snapshot_time | date:'MMM d, HH:mm' }}</small>
+            </article>
+            <article *ngIf="ivSpikeSummary?.biggestSpike">
+              <span>Largest IV jump</span>
+              <strong>{{ instrumentLabel(ivSpikeSummary.biggestSpike.instrument_key) }}</strong>
+              <small>{{ ivSpikeSummary.biggestSpike.iv_change_pct > 0 ? '+' : '' }}{{ ivSpikeSummary.biggestSpike.iv_change_pct | number:'1.2-2' }}%</small>
+            </article>
+            <article *ngIf="ivSpikeSummary?.biggestPriceMove">
+              <span>Largest price move</span>
+              <strong>{{ instrumentLabel(ivSpikeSummary.biggestPriceMove.instrument_key) }}</strong>
+              <small>{{ ivSpikeSummary.biggestPriceMove.price_change_pct > 0 ? '+' : '' }}{{ ivSpikeSummary.biggestPriceMove.price_change_pct | number:'1.2-2' }}%</small>
+            </article>
+          </div>
+          <div class="ae-iv-spike-grid">
+            <article *ngFor="let row of rows(dashboard.iv_spikes)">
+              <div class="ae-iv-spike-head">
+                <div>
+                  <span>Contract</span>
+                  <strong>{{ instrumentLabel(row.instrument_key) }}</strong>
+                  <small>{{ row.instrument_key }}</small>
+                </div>
+                <span class="ae-chip ae-chip-muted">{{ row.snapshot_time | date:'MMM d, HH:mm' }}</span>
+              </div>
+              <div class="ae-iv-spike-kpis">
+                <div><span>Current IV</span><strong>{{ row.iv | number:'1.2-2' }}</strong></div>
+                <div><span>Prev IV</span><strong>{{ row.previous_iv | number:'1.2-2' }}</strong></div>
+                <div><span>Δ IV</span><strong [class.text-success]="row.iv_change_pct > 0" [class.text-danger]="row.iv_change_pct < 0">{{ row.iv_change_pct > 0 ? '+' : '' }}{{ row.iv_change_pct | number:'1.2-2' }}%</strong></div>
+                <div><span>Price</span><strong>{{ row.price_current | number:'1.2-2' }}</strong></div>
+                <div><span>Price Δ</span><strong [class.text-success]="row.price_change_pct > 0" [class.text-danger]="row.price_change_pct < 0">{{ row.price_change_pct > 0 ? '+' : '' }}{{ row.price_change_pct | number:'1.2-2' }}%</strong></div>
+                <div><span>Profile</span><strong>{{ row.iv_change_pct > 0 ? 'Expanding' : 'Cooling' }}</strong></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div *ngIf="primaryChartOption" class="col-12">
+        <div class="ae-card ae-stock-chart-card">
+          <div class="ae-card-head"><div><h3 class="h5 mb-1">Market movers</h3><p class="text-muted mb-0">Latest percentage movement across leading gainers and losers.</p></div></div>
+          <app-stock-echart [option]="primaryChartOption" label="Top stock gainers and losers"></app-stock-echart>
+        </div>
+      </div>
+      <div class="col-12 col-xl-6">
+        <div class="ae-card">
+          <div class="ae-card-head"><div><h3 class="h5 mb-1">Top gainers</h3><p class="text-muted mb-0">Latest available NSE snapshot.</p></div></div>
+          <div class="table-responsive"><table class="table ae-table align-middle"><thead><tr><th>Symbol</th><th>LTP</th><th>Change</th></tr></thead><tbody>
+            <tr *ngFor="let row of rows(dashboard.top_gainers)" (click)="selectStock(row)"><td><strong>{{ row.symbol }}</strong></td><td>{{ row.ltp | number:'1.2-2' }}</td><td class="text-success">{{ row.change_pct | number:'1.2-2' }}%</td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+      <div class="col-12 col-xl-6">
+        <div class="ae-card">
+          <div class="ae-card-head"><div><h3 class="h5 mb-1">Top losers</h3><p class="text-muted mb-0">Latest available NSE snapshot.</p></div></div>
+          <div class="table-responsive"><table class="table ae-table align-middle"><thead><tr><th>Symbol</th><th>LTP</th><th>Change</th></tr></thead><tbody>
+            <tr *ngFor="let row of rows(dashboard.top_losers)" (click)="selectStock(row)"><td><strong>{{ row.symbol }}</strong></td><td>{{ row.ltp | number:'1.2-2' }}</td><td class="text-danger">{{ row.change_pct | number:'1.2-2' }}%</td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12 col-xl-7">
+        <div class="ae-card">
+          <div class="ae-card-head"><div><h3 class="h5 mb-1">Index performance</h3><p class="text-muted mb-0">Breadth and valuation context.</p></div></div>
+          <div class="table-responsive"><table class="table ae-table align-middle"><thead><tr><th>Index</th><th>Last</th><th>Change</th><th>A / D</th></tr></thead><tbody>
+            <tr *ngFor="let row of rows(dashboard.indices)"><td>{{ row.index_name }}</td><td>{{ row.last_value | number:'1.2-2' }}</td><td [class.text-success]="row.percent_change > 0" [class.text-danger]="row.percent_change < 0">{{ row.percent_change | number:'1.2-2' }}%</td><td>{{ row.advances || '—' }} / {{ row.declines || '—' }}</td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+      <div class="col-12 col-xl-5">
+        <div class="ae-card">
+          <div class="ae-card-head"><div><h3 class="h5 mb-1">Latest market news</h3><p class="text-muted mb-0">Current published headlines.</p></div></div>
+          <div class="ae-news-list"><a *ngFor="let item of rows(dashboard.recent_news)" [href]="item.link" target="_blank" rel="noopener"><strong>{{ item.title }}</strong><span>{{ item.source_name }} · {{ item.published_at | date:'short' }}</span></a></div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <ng-container *ngIf="workspace && !loading">
+    <div class="ae-card ae-stock-identity mb-3">
+      <div>
+        <div class="d-flex align-items-center gap-2"><strong class="ae-stock-symbol">{{ workspace.identity.symbol }}</strong><span class="ae-chip">NSE</span><span *ngIf="workspace.identity.sector" class="ae-chip ae-chip-muted">{{ workspace.identity.sector }}</span></div>
+        <p class="ae-muted mb-0">{{ workspace.identity.industry || workspace.identity.description || 'Verified stock profile' }}</p>
+      </div>
+      <div class="ae-stock-price"><span>Latest close</span><strong>{{ workspace.latest_price?.close | number:'1.2-2' }}</strong><small>{{ workspace.latest_price?.date || '—' }}</small></div>
+    </div>
+
+    <div class="ae-stock-tabs" role="tablist">
+      <button *ngFor="let tab of workspace.tabs" type="button" [class.active]="activeTab === tab.id" [disabled]="!tab.available" [title]="tab.reason || ''" (click)="openTab(tab)">{{ tab.label }}<i *ngIf="!tab.available" class="fa-solid fa-lock"></i></button>
+    </div>
+
+    <div class="ae-card ae-stock-tab-panel">
+      <div *ngIf="tabLoading" class="ae-state-card"><span class="spinner-border spinner-border-sm"></span> Loading tab data…</div>
+      <div *ngIf="activeTab === 'chart'" class="ae-trading-chart-shell"><div #stockChart class="ae-trading-chart"></div></div>
+
+      <ng-container *ngIf="activeTab === 'overview' && tabData && !tabLoading">
+        <div class="ae-card-head"><div><h3 class="h5 mb-1">Stock overview</h3><p class="text-muted mb-0">Neutral research context and current market references.</p></div></div>
+        <div class="row g-3">
+          <div class="col-12 col-xl-4"><div class="ae-subcard"><h4>Profile and ratios</h4><dl><ng-container *ngFor="let item of entries(tabData.identity)"><dt>{{ item.key }}</dt><dd>{{ display(item.value) }}</dd></ng-container></dl></div></div>
+          <div class="col-12 col-xl-8"><div class="ae-subcard"><h4>Research context</h4><div class="ae-analysis-grid"><article *ngFor="let item of entries(tabData.analysis)"><h5>{{ item.key }}</h5><p>{{ display(item.value) }}</p></article></div></div></div>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="activeTab === 'financials' && tabData && !tabLoading">
+        <div class="row g-3 ae-financial-layout">
+          <div class="col-12 col-md-9">
+            <div class="ae-financial-head">
+              <div><h3 class="h5 mb-1">Financials</h3><p class="text-muted mb-0">Figures in ₹ crore unless shown otherwise. Missing values remain blank.</p></div>
+              <div class="ae-financial-switch" role="tablist">
+                <button *ngFor="let view of financialViews" type="button" [class.active]="financialView === view.id" (click)="setFinancialView(view.id)">{{ view.label }}</button>
+              </div>
+            </div>
+            <div *ngIf="primaryChartOption" class="ae-inline-chart">
+              <app-stock-echart [option]="primaryChartOption" [label]="financialViewLabel() + ' trend chart'"></app-stock-echart>
+            </div>
+            <div class="ae-statement-sheet">
+              <div class="ae-statement-row ae-statement-header" [style.--period-count]="financialPeriods().length">
+                <strong>{{ financialViewLabel() }}</strong>
+                <span *ngFor="let period of financialPeriods()">{{ period | date:'MMM yyyy' }}</span>
+              </div>
+              <div class="ae-statement-row" *ngFor="let line of financialLines()" [style.--period-count]="financialPeriods().length">
+                <strong>{{ line.label }}</strong>
+                <span *ngFor="let period of financialPeriods()" [class.is-negative]="(line.values[period] || 0) < 0">{{ financialValue(line.values[period], line.label) }}</span>
+              </div>
+              <div *ngIf="!financialLines().length" class="ae-state-card ae-muted">No rows are available for this statement.</div>
+            </div>
+          </div>
+          <aside *ngIf="rows(tabData.earnings).length" class="col-12 col-md-3">
+            <div class="ae-earnings-rail">
+              <div class="ae-earnings-rail-head">
+                <div class="ae-earnings-icon"><i class="fa-regular fa-calendar"></i></div>
+                <div><h4>Earnings calendar</h4><p>Reported and scheduled</p></div>
+              </div>
+              <div class="ae-earnings-timeline">
+                <article *ngFor="let row of rows(tabData.earnings).slice(0, 8)">
+                  <div class="ae-earnings-date">
+                    <strong>{{ row.report_date | date:'dd' }}</strong>
+                    <span>{{ row.report_date | date:'MMM yy' }}</span>
+                  </div>
+                  <div class="ae-earnings-values">
+                    <div><span>Estimate</span><strong>{{ row.eps_estimate === null ? '—' : (row.eps_estimate | number:'1.2-2') }}</strong></div>
+                    <div><span>Actual</span><strong>{{ row.eps_actual === null ? '—' : (row.eps_actual | number:'1.2-2') }}</strong></div>
+                    <small *ngIf="row.surprise_pct !== null" [class.text-success]="row.surprise_pct > 0" [class.text-danger]="row.surprise_pct < 0">{{ row.surprise_pct > 0 ? '+' : '' }}{{ row.surprise_pct | number:'1.2-2' }}% surprise</small>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </aside>
+          <aside *ngIf="!rows(tabData.earnings).length" class="col-12 col-md-3">
+            <div class="ae-earnings-rail ae-earnings-empty"><i class="fa-regular fa-calendar-xmark"></i><span>No earnings dates available</span></div>
+          </aside>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="activeTab === 'ownership' && tabData && !tabLoading">
+        <div class="ae-ownership-head">
+          <div><h3 class="h5 mb-1">Ownership</h3><p class="text-muted mb-0">Reported institutional holders and disclosed insider activity.</p></div>
+          <div class="ae-ownership-stats">
+            <div><strong>{{ validHolders().length }}</strong><span>named holders</span></div>
+            <div><strong>{{ validInsiderTransactions().length }}</strong><span>insider records</span></div>
+          </div>
+        </div>
+        <div *ngIf="primaryChartOption" class="ae-inline-chart ae-inline-chart-wide">
+          <div class="ae-section-minihead"><div><h4>Largest reported institutional holdings</h4><p>Share count for the ten largest named records</p></div></div>
+          <app-stock-echart [option]="primaryChartOption" label="Largest institutional holders by shares"></app-stock-echart>
+        </div>
+        <div class="ae-section-minihead"><div><h4>Institutional holders</h4><p>Latest reported holdings available in the source data</p></div></div>
+        <div class="ae-holder-list">
+          <article *ngFor="let holder of validHolders()">
+            <div class="ae-holder-mark"><i class="fa-solid fa-building-columns"></i></div>
+            <div><strong>{{ holder.holder_name }}</strong><span>{{ holder.holder_type | titlecase }} · Reported {{ holder.date_reported || 'date unavailable' }}</span></div>
+            <div class="ae-holder-value"><strong>{{ holder.shares | number }}</strong><span>shares</span></div>
+          </article>
+          <p *ngIf="!validHolders().length" class="ae-state-card ae-muted">No named holder records are available.</p>
+        </div>
+        <div *ngIf="validInsiderTransactions().length" class="ae-insider-section">
+          <div class="ae-section-minihead"><div><h4>Insider activity</h4><p>Latest disclosed records; blank transaction fields are shown as unavailable.</p></div></div>
+          <div class="ae-insider-list">
+            <article *ngFor="let row of validInsiderTransactions().slice(0, 20)">
+              <div><strong>{{ row.insider_name }}</strong><span>{{ row.transaction_type || 'Transaction type unavailable' }}</span></div>
+              <div><strong>{{ row.shares | number }}</strong><span>shares</span></div>
+              <time>{{ (row.transaction_date || row.created_at) | date:'MMM d, y' }}</time>
+            </article>
+          </div>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="activeTab === 'news-events' && tabData && !tabLoading">
+        <div class="ae-card-head"><div><h3 class="h5 mb-1">News and events</h3><p class="text-muted mb-0">Related published coverage and corporate actions.</p></div></div>
+        <div class="ae-news-list"><a *ngFor="let item of rows(tabData.news)" [href]="item.link" target="_blank" rel="noopener"><strong>{{ item.title }}</strong><span>{{ item.source_name }} · {{ item.published_at | date:'short' }}</span></a></div>
+      </ng-container>
+
+      <ng-container *ngIf="activeTab === 'fno' && tabData && !tabLoading">
+        <div class="ae-card-head"><div><h3 class="h5 mb-1">F&O snapshot</h3><p class="text-muted mb-0">Latest available option-chain snapshot at {{ tabData.snapshot_time | date:'short' }}.</p></div></div>
+        <div class="row g-3 mb-3">
+          <div *ngIf="primaryChartOption" class="col-12 col-xl-7"><div class="ae-inline-chart"><h4>Open interest by strike</h4><app-stock-echart [option]="primaryChartOption" label="Call and put open interest by strike"></app-stock-echart></div></div>
+          <div *ngIf="secondaryChartOption" class="col-12 col-xl-5"><div class="ae-inline-chart"><h4>Implied volatility smile</h4><app-stock-echart [option]="secondaryChartOption" label="Call and put implied volatility by strike"></app-stock-echart></div></div>
+        </div>
+        <div class="table-responsive"><table class="table ae-table align-middle"><thead><tr><th>Expiry</th><th>Strike</th><th>Type</th><th>LTP</th><th>OI</th><th>Δ OI</th><th>IV</th><th>Delta</th></tr></thead><tbody><tr *ngFor="let row of rows(tabData.chain)"><td>{{ row.expiry }}</td><td>{{ row.strike_price | number:'1.0-2' }}</td><td>{{ row.option_type }}</td><td>{{ row.ltp | number:'1.2-2' }}</td><td>{{ row.oi | number }}</td><td>{{ row.change_in_oi | number }}</td><td>{{ row.iv | number:'1.2-2' }}</td><td>{{ row.delta | number:'1.2-3' }}</td></tr></tbody></table></div>
+      </ng-container>
+
+      <ng-container *ngIf="activeTab === 'deals' && tabData && !tabLoading">
+        <div class="ae-card-head"><div><h3 class="h5 mb-1">Deals and activity</h3><p class="text-muted mb-0">Bulk deals, block deals, short selling, and corporate actions.</p></div></div>
+        <div *ngIf="primaryChartOption" class="ae-inline-chart ae-inline-chart-wide mb-3"><h4>Short-selling activity</h4><app-stock-echart [option]="primaryChartOption" label="Short-selling quantity by date"></app-stock-echart></div>
+        <div class="row g-3"><div class="col-12 col-xl-6" *ngFor="let group of [{k:'bulk_deals',l:'Bulk deals'},{k:'block_deals',l:'Block deals'},{k:'short_selling',l:'Short selling'},{k:'corporate_actions',l:'Corporate actions'}]"><div class="ae-subcard"><h4>{{ group.l }}</h4><p *ngIf="!rows(tabData[group.k]).length" class="ae-muted">No rows available.</p><dl *ngFor="let row of rows(tabData[group.k]).slice(0,8)"><ng-container *ngFor="let item of entries(row)"><dt>{{ item.key }}</dt><dd>{{ display(item.value) }}</dd></ng-container></dl></div></div></div>
+      </ng-container>
+
+      <ng-container *ngIf="activeTab === 'peers' && tabData && !tabLoading">
+        <div class="ae-card-head"><div><h3 class="h5 mb-1">{{ tabData.selected_symbol }} vs sector peers</h3><p class="text-muted mb-0">Selected stock benchmarked against comparable listed companies. Returns are price returns; risk uses one-year annualized volatility.</p></div></div>
+        <div class="ae-peer-analysis">
+          <article>
+            <span>Market-cap position</span>
+            <strong>#{{ tabData.analysis?.market_cap?.rank || '—' }} <small>of {{ tabData.analysis?.peer_count + 1 }}</small></strong>
+            <p>₹{{ tabData.analysis?.market_cap?.selected | number:'1.2-2' }} Cr vs ₹{{ tabData.analysis?.market_cap?.peer_median | number:'1.2-2' }} Cr median</p>
+          </article>
+          <article>
+            <span>1-year return</span>
+            <strong [class.text-success]="tabData.analysis?.return_1y?.selected > 0" [class.text-danger]="tabData.analysis?.return_1y?.selected < 0">{{ tabData.analysis?.return_1y?.selected | number:'1.2-2' }}%</strong>
+            <p>Peer median {{ tabData.analysis?.return_1y?.peer_median | number:'1.2-2' }}% · rank #{{ tabData.analysis?.return_1y?.rank || '—' }}</p>
+          </article>
+          <article>
+            <span>5-year return</span>
+            <strong [class.text-success]="tabData.analysis?.return_5y?.selected > 0" [class.text-danger]="tabData.analysis?.return_5y?.selected < 0">{{ tabData.analysis?.return_5y?.selected | number:'1.2-2' }}%</strong>
+            <p>Peer median {{ tabData.analysis?.return_5y?.peer_median | number:'1.2-2' }}% · rank #{{ tabData.analysis?.return_5y?.rank || '—' }}</p>
+          </article>
+          <article>
+            <span>Risk context</span>
+            <strong>{{ tabData.analysis?.risk?.band || '—' }}</strong>
+            <p>{{ tabData.analysis?.risk?.selected_volatility | number:'1.2-2' }}% volatility vs {{ tabData.analysis?.risk?.peer_median_volatility | number:'1.2-2' }}% median</p>
+          </article>
+        </div>
+        <div class="row g-3 mb-3">
+          <div *ngIf="primaryChartOption" class="col-12 col-xl-6"><div class="ae-inline-chart"><h4>One-year return comparison</h4><app-stock-echart [option]="primaryChartOption" label="Peer one-year return comparison"></app-stock-echart></div></div>
+          <div *ngIf="secondaryChartOption" class="col-12 col-xl-6"><div class="ae-inline-chart"><h4>Risk-return map</h4><app-stock-echart [option]="secondaryChartOption" label="Peer risk and return scatter chart"></app-stock-echart></div></div>
+        </div>
+        <div class="table-responsive ae-peers-table"><table class="table ae-table align-middle"><thead><tr><th>Company</th><th>Market Cap (₹ Cr)</th><th>PE</th><th>ROE</th><th>1W</th><th>1M</th><th>3M</th><th>6M</th><th>1Y</th><th>5Y</th><th>Risk</th></tr></thead><tbody><tr *ngFor="let row of rows(tabData.peers)" [class.ae-peer-better]="row.is_better_than_selected" [title]="row.is_better_than_selected ? 'Better than ' + tabData.selected_symbol + ' on at least two of: 1Y return, 5Y return, and lower volatility' : ''" (click)="selectStock(row)">
+          <td><div class="ae-peer-company"><strong>{{ row.company_name }} <small>({{ row.symbol }})</small></strong><span *ngIf="row.is_selected" class="ae-selected-peer">Selected</span><span *ngIf="row.is_better_than_selected" class="ae-better-peer"><i class="fa-solid fa-arrow-trend-up"></i> Stronger relative profile</span></div></td><td>{{ row.market_cap_cr | number:'1.2-2' }}</td><td>{{ row.trailing_pe | number:'1.2-2' }}</td><td>{{ row.roe | number:'1.2-2' }}</td>
+          <td [class.text-success]="row.return_1w > 0" [class.text-danger]="row.return_1w < 0">{{ row.return_1w === null ? '—' : (row.return_1w | number:'1.2-2') + '%' }}</td>
+          <td [class.text-success]="row.return_1m > 0" [class.text-danger]="row.return_1m < 0">{{ row.return_1m === null ? '—' : (row.return_1m | number:'1.2-2') + '%' }}</td>
+          <td [class.text-success]="row.return_3m > 0" [class.text-danger]="row.return_3m < 0">{{ row.return_3m === null ? '—' : (row.return_3m | number:'1.2-2') + '%' }}</td>
+          <td [class.text-success]="row.return_6m > 0" [class.text-danger]="row.return_6m < 0">{{ row.return_6m === null ? '—' : (row.return_6m | number:'1.2-2') + '%' }}</td>
+          <td [class.text-success]="row.return_1y > 0" [class.text-danger]="row.return_1y < 0">{{ row.return_1y === null ? '—' : (row.return_1y | number:'1.2-2') + '%' }}</td>
+          <td [class.text-success]="row.return_5y > 0" [class.text-danger]="row.return_5y < 0">{{ row.return_5y === null ? '—' : (row.return_5y | number:'1.2-2') + '%' }}</td>
+          <td><span class="ae-risk-band" [class.ae-risk-lower]="row.risk_band === 'Lower'" [class.ae-risk-higher]="row.risk_band === 'Higher'">{{ row.risk_band || '—' }}<small *ngIf="row.volatility_1y !== null">{{ row.volatility_1y | number:'1.2-2' }}% vol</small></span></td>
+        </tr></tbody></table></div>
+      </ng-container>
+
+      <ng-container *ngIf="activeTab === 'nexus-risk' && tabData && !tabLoading">
+        <div class="ae-nexus-head">
+          <div><p class="ae-eyebrow mb-1">Nexus Intelligence</p><h3 class="h5 mb-1">{{ symbol }} risk cockpit</h3><p class="text-muted mb-0">Observed anomaly and positioning context from verified signals. This is not a trade recommendation.</p></div>
+          <div class="ae-nexus-freshness"><i class="fa-regular fa-clock"></i><span>Latest observation</span><strong>{{ nexusMetrics?.latest?.event_time | date:'medium' }}</strong></div>
+        </div>
+
+        <div class="ae-nexus-kpis">
+          <article><div class="ae-nexus-kpi-icon"><i class="fa-solid fa-wave-square"></i></div><div><span>Signal observations</span><strong>{{ nexusMetrics?.total }}</strong><small>{{ nexusMetrics?.qualityOk }} quality-checked</small></div></article>
+          <article><div class="ae-nexus-kpi-icon"><i class="fa-solid fa-triangle-exclamation"></i></div><div><span>Alert severity</span><strong>{{ nexusMetrics?.alerts }}</strong><small>of {{ nexusMetrics?.total }} observations</small></div></article>
+          <article><div class="ae-nexus-kpi-icon"><i class="fa-solid fa-gauge-high"></i></div><div><span>Average anomaly</span><strong>{{ nexusMetrics?.average | number:'1.2-2' }}</strong><small>0–100 observed score</small></div></article>
+          <article><div class="ae-nexus-kpi-icon"><i class="fa-solid fa-arrow-trend-up"></i></div><div><span>Peak anomaly</span><strong>{{ nexusMetrics?.peak | number:'1.2-2' }}</strong><small>{{ nexusMetrics?.latest?.signal_family?.replaceAll('_', ' ') }}</small></div></article>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-12 col-xl-7"><div class="ae-nexus-chart ae-nexus-chart-main"><div class="ae-chart-caption"><h4>Anomaly evolution</h4><p>Signal score through the available observation window</p></div><app-stock-echart *ngIf="primaryChartOption" [option]="primaryChartOption" label="Nexus anomaly score timeline"></app-stock-echart></div></div>
+          <div class="col-12 col-md-6 col-xl-2"><div class="ae-nexus-chart"><app-stock-echart *ngIf="secondaryChartOption" [option]="secondaryChartOption" label="Nexus signal family distribution"></app-stock-echart></div></div>
+          <div class="col-12 col-md-6 col-xl-3"><div class="ae-nexus-chart"><app-stock-echart *ngIf="tertiaryChartOption" [option]="tertiaryChartOption" label="Nexus severity distribution"></app-stock-echart></div></div>
+        </div>
+
+        <div class="ae-nexus-content">
+          <div class="ae-nexus-feed">
+            <div class="ae-section-minihead"><div><h4>Signal evidence stream</h4><p>Newest observations first, with confidence and data quality</p></div></div>
+            <article *ngFor="let signal of rows(tabData.signals)">
+              <div class="ae-nexus-severity" [class.is-alert]="signal.severity === 'alert'" [class.is-warning]="signal.severity === 'warning'"><i class="fa-solid" [class.fa-bell]="signal.severity === 'alert'" [class.fa-triangle-exclamation]="signal.severity !== 'alert'"></i></div>
+              <div class="ae-nexus-signal-body">
+                <div class="ae-nexus-signal-meta"><span>{{ signal.signal_family?.replaceAll('_', ' ') }}</span><span>{{ signal.event_time | date:'medium' }}</span></div>
+                <h4>{{ signal.title }}</h4>
+                <p>{{ signal.summary }}</p>
+                <div class="ae-nexus-signal-foot"><span>{{ signal.signal_code }}</span><span [class.text-success]="signal.data_quality?.status === 'ok'"><i class="fa-solid fa-circle-check"></i> {{ signal.data_quality?.status || 'unknown quality' }}</span></div>
+              </div>
+              <div class="ae-nexus-score"><strong>{{ signal.anomaly_score | number:'1.2-2' }}</strong><span>anomaly</span><small>{{ signal.confidence * 100 | number:'1.2-2' }}% confidence</small></div>
+            </article>
+          </div>
+          <aside class="ae-nexus-latest" *ngIf="nexusMetrics?.latest as latest">
+            <span class="ae-chip">Current context</span>
+            <h4>{{ latest.title }}</h4>
+            <p>{{ latest.summary }}</p>
+            <div><span>Severity</span><strong>{{ latest.severity | titlecase }}</strong></div>
+            <div><span>Signal family</span><strong>{{ latest.signal_family?.replaceAll('_', ' ') | titlecase }}</strong></div>
+            <div><span>Anomaly score</span><strong>{{ latest.anomaly_score | number:'1.2-2' }}</strong></div>
+            <div><span>Confidence</span><strong>{{ latest.confidence * 100 | number:'1.2-2' }}%</strong></div>
+          </aside>
+        </div>
+      </ng-container>
+
+      <div *ngIf="tabData?.status === 'missing' && activeTab !== 'chart'" class="ae-state-card"><i class="fa-regular fa-folder-open"></i> {{ tabData.reason || 'No verified rows are available for this section.' }}</div>
+    </div>
+  </ng-container>
+</section>

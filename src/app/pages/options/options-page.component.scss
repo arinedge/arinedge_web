@@ -372,6 +372,8 @@
 .ae-options-mini-item span { color: #64748b; font-size: 0.66rem; font-weight: 800; }
 .ae-options-mini-item strong { color: var(--ae-navy); font-weight: 900; }
 
+.ae-rail-progress { display:block; height:8px; }
+
 .ae-options-chain-shell {
   padding: 12px;
 }
@@ -1390,4 +1392,5 @@
   .ae-options-meta {
     grid-template-columns: 1fr;
   }
+
 }

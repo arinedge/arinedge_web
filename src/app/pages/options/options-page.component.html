@@ -269,43 +269,146 @@
 
       <aside class="ae-options-side-stack">
         <article class="ae-options-side-card">
-          <div class="ae-options-side-head">
-            <p class="ae-eyebrow mb-1">Positioning Intelligence</p>
-            <h3 class="ae-subtitle">Key positioning levels</h3>
+          @let rail = intelligenceRail();
+          <div class="ae-options-side-head d-flex align-items-start justify-content-between gap-2 mb-3">
+            <div>
+              <p class="ae-eyebrow mb-1">Positioning Intelligence</p>
+              <h3 class="ae-subtitle">Market structure snapshot</h3>
+            </div>
+            <span class="badge rounded-pill border px-2 py-1" style="font-size:.62rem;letter-spacing:.06em;" [style.color]="getRailToneColor(rail.freshnessTone)" [style.backgroundColor]="getRailToneSoftColor(rail.freshnessTone)" [style.borderColor]="getRailToneSoftColor(rail.freshnessTone)">{{ rail.freshnessLabel }}</span>
           </div>
-          <div class="ae-options-mini-list">
-            @for (item of positioningItems(); track item.label) {
-              <div class="ae-options-mini-item">
-                <div>
+
+          @if (!rail.available) {
+            <div class="ae-empty-state" style="min-height:160px;">
+              <strong>{{ rail.fallbackMessage }}</strong>
+              <span>Snapshot state unavailable.</span>
+            </div>
+          } @else {
+            <div class="d-flex flex-column flex-sm-row gap-3 p-3 border rounded-4" style="background:#f8fafc;">
+              <div class="d-grid gap-1 flex-grow-1">
+                <span class="ae-options-label m-0">Story-first summary</span>
+                <strong>{{ rail.summaryLabel }}</strong>
+                <p class="mb-0 small">{{ rail.summaryText }}</p>
+              </div>
+              <div class="border rounded-4 p-2 d-grid gap-2" style="min-width:88px;background:#fff;">
+                <span class="ae-options-label m-0">Pin risk</span>
+                <strong>{{ rail.pinRisk }}%</strong>
+                <span class="ae-rail-progress">
+                  <span class="ae-rail-progress-fill" [style.width.%]="rail.pinRisk" [style.backgroundColor]="getRailToneColor('primary')"></span>
+                </span>
+              </div>
+            </div>
+
+            <div class="d-grid gap-2 mt-2" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr));">
+              @for (item of rail.miniMetrics; track item.label) {
+                <div class="ae-options-metric" [style.borderColor]="getRailToneSoftColor(item.tone)">
                   <span>{{ item.label }}</span>
-                  @if (item.note) {
-                    <small class="ae-muted d-block">{{ item.note }}</small>
+                  <strong>{{ item.value }}</strong>
+                  <small>{{ item.subtext }}</small>
+                </div>
+              }
+            </div>
+
+            @if (rail.ladderRows.length) {
+              <div class="border rounded-4 p-3 mt-2">
+                <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                  <span class="ae-options-label m-0">Wall ladder</span>
+                </div>
+                <div class="d-grid gap-2">
+                  @for (row of rail.ladderRows; track row.label) {
+                    <div class="d-grid align-items-center gap-2 rounded-3 px-2 py-2" [style.gridTemplateColumns]="'minmax(68px,auto) minmax(0,1fr) auto'" [style.background]="row.highlight ? '#f4f8ff' : '#f8fafc'" [style.border]="row.highlight ? '1px solid #dbe7f7' : '1px solid transparent'">
+                      <strong class="small">{{ row.value }}</strong>
+                      <div class="d-flex align-items-center gap-2 min-w-0">
+                        <span style="width:9px;height:9px;border-radius:999px;flex:0 0 auto;" [style.backgroundColor]="getRailToneColor(row.tone)"></span>
+                        <span class="ae-rail-progress" style="background:#e2e8f0;">
+                          <span style="display:block;height:100%;border-radius:inherit;" [style.width.%]="row.strength" [style.backgroundColor]="getRailToneColor(row.tone)"></span>
+                        </span>
+                      </div>
+                      <span class="small fw-bold text-muted text-uppercase">{{ row.label }}</span>
+                    </div>
                   }
                 </div>
-                <strong>{{ item.value }}</strong>
               </div>
             }
-          </div>
+
+            <div class="border rounded-4 p-3 mt-2">
+              <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                <span class="ae-options-label m-0">OI balance</span>
+                <span class="badge rounded-pill border px-2 py-1" style="font-size:.62rem;letter-spacing:.06em;" [style.color]="getRailToneColor(rail.oiBalanceTone)" [style.backgroundColor]="getRailToneSoftColor(rail.oiBalanceTone)" [style.borderColor]="getRailToneSoftColor(rail.oiBalanceTone)">{{ rail.oiBalanceLabel }}</span>
+              </div>
+              <div class="d-grid gap-2">
+                <div class="d-grid gap-1">
+                  <div class="d-flex align-items-start justify-content-between gap-2">
+                    <span>CE</span>
+                    <strong>{{ rail.callOiValue }}</strong>
+                  </div>
+                  <span class="ae-rail-progress" style="background:#e2e8f0;">
+                    <span style="display:block;height:100%;border-radius:inherit;" [style.width.%]="rail.callOiShare" [style.backgroundColor]="getRailToneColor('danger')"></span>
+                  </span>
+                </div>
+                <div class="d-grid gap-1">
+                  <div class="d-flex align-items-start justify-content-between gap-2">
+                    <span>PE</span>
+                    <strong>{{ rail.putOiValue }}</strong>
+                  </div>
+                  <span class="ae-rail-progress" style="background:#e2e8f0;">
+                    <span style="display:block;height:100%;border-radius:inherit;" [style.width.%]="rail.putOiShare" [style.backgroundColor]="getRailToneColor('success')"></span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-grid gap-2 mt-2" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));">
+              @for (item of rail.lowerStats; track item.label) {
+                <div class="ae-options-metric">
+                  <span>{{ item.label }}</span>
+                  <strong>{{ item.value }}</strong>
+                </div>
+              }
+            </div>
+          }
         </article>
 
         <article class="ae-options-side-card">
-          <div class="ae-options-side-head">
-            <p class="ae-eyebrow mb-1">Quant Cues</p>
-            <h3 class="ae-subtitle">Read the structure, not just the price</h3>
+          <div class="ae-options-side-head d-flex align-items-start justify-content-between gap-2 mb-3">
+            <div>
+              <p class="ae-eyebrow mb-1">Quant Cues</p>
+              <h3 class="ae-subtitle">Fast structure read</h3>
+            </div>
+            <span class="badge rounded-pill border px-2 py-1 text-secondary" style="font-size:.62rem;letter-spacing:.06em;">{{ quantCueCards().length }} cues</span>
           </div>
-          <div class="ae-options-mini-list compact">
-            @for (item of quantCues(); track item.label) {
-              <div class="ae-options-mini-item">
-                <div>
-                  <span>{{ item.label }}</span>
-                  @if (item.note) {
-                    <small class="ae-muted d-block">{{ item.note }}</small>
+
+          @if (!intelligenceRail().available) {
+            <div class="ae-empty-state" style="min-height:160px;">
+              <strong>Positioning data unavailable for selected expiry.</strong>
+              <span>Quant cues need a live positioning snapshot.</span>
+            </div>
+          } @else {
+            <div class="d-grid gap-2">
+              @for (cue of quantCueCards(); track cue.name) {
+                <div class="border rounded-4 p-3 d-grid gap-2" [style.borderColor]="getRailToneSoftColor(cue.tone)">
+                  <div class="d-flex align-items-start justify-content-between gap-2">
+                    <div>
+                      <span class="d-block small fw-bold text-uppercase text-muted">{{ cue.name }}</span>
+                      <small class="text-muted">{{ cue.description }}</small>
+                    </div>
+                    <em class="badge rounded-pill border px-2 py-1" style="font-size:.62rem;letter-spacing:.06em;" [style.color]="getRailToneColor(cue.tone)" [style.backgroundColor]="getRailToneSoftColor(cue.tone)" [style.borderColor]="getRailToneSoftColor(cue.tone)">{{ cue.chip }}</em>
+                  </div>
+                  <strong>{{ cue.value }}</strong>
+                  @if (cue.progress != null) {
+                    <span class="ae-rail-progress" style="height:7px;background:#e2e8f0;">
+                      <span style="display:block;height:100%;border-radius:inherit;" [style.width.%]="cue.progress" [style.backgroundColor]="getRailToneColor(cue.tone)"></span>
+                    </span>
                   }
                 </div>
-                <strong>{{ item.value }}</strong>
-              </div>
-            }
-          </div>
+              }
+            </div>
+
+            <div class="border rounded-4 p-3 mt-2 d-grid gap-1">
+              <span class="ae-options-label m-0">Interpretation</span>
+              <p class="mb-0 small">{{ quantCueNote() }}</p>
+            </div>
+          }
         </article>
       </aside>
     </section>

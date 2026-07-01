@@ -113,7 +113,7 @@ const ALERTS: TopbarAlertVm[] = [
               <span>Subscriptions</span>
             </a>
             <div class="ae-user-menu-divider"></div>
-            <a routerLink="/login" class="ae-user-menu-item ae-user-menu-logout" role="menuitem" (click)="closeUserMenu()">
+            <a class="ae-user-menu-item ae-user-menu-logout" role="menuitem" (click)="logout()">
               <i class="fa-solid fa-right-from-bracket"></i>
               <span>Logout</span>
             </a>
@@ -464,6 +464,11 @@ export class TopbarComponent {
   private isMarketOpen(status: string): boolean {
     const normalized = (status || '').toUpperCase();
     return ['NORMAL_OPEN', 'PRE_OPEN', 'AUCTION', 'CLOSING'].includes(normalized);
+  }
+
+  logout(): void {
+    this.auth.logout();
+    this.userMenuOpen = false;
   }
 
   toggleUserMenu(event: MouseEvent): void {

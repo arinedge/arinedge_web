@@ -78,26 +78,11 @@ export const routes: Routes = [
       },
       {
         path: 'stocks',
-        loadComponent: () => import('./shared/components/simple-page.component').then((m) => m.SimplePageComponent),
-        data: {
-          eyebrow: 'Stock Intelligence',
-          title: 'Every stock page should explain the bull case, bear case, context, and risk',
-          checklist: ['Bull case', 'Bear case', 'Key risks', 'Event chains', 'Competitors', 'Sector context', 'Valuation snapshot', 'Technical levels', 'Institutional activity', 'Options positioning', 'News intelligence', 'Historical similarity'],
-        },
+        loadComponent: () => import('./pages/stocks/stocks-page.component').then((m) => m.StocksPageComponent),
       },
       {
         path: 'stocks/:symbol',
-        loadComponent: () => import('./shared/components/simple-page.component').then((m) => m.SimplePageComponent),
-        data: {
-          eyebrow: 'Stock Intelligence',
-          title: 'Stock intelligence detail',
-          description: 'Symbol-specific brief with the same evidence-first structure.',
-          cards: [
-            { title: 'Bull case', description: 'What would need to go right.', icon: 'fa-solid fa-arrow-trend-up' },
-            { title: 'Bear case', description: 'What can break the thesis.', icon: 'fa-solid fa-arrow-trend-down' },
-            { title: 'Risk context', description: 'Related events and market pressure.', icon: 'fa-solid fa-shield-halved' },
-          ],
-        },
+        loadComponent: () => import('./pages/stocks/stocks-page.component').then((m) => m.StocksPageComponent),
       },
       { path: 'screener', loadComponent: () => import('./shared/components/simple-page.component').then((m) => m.SimplePageComponent), data: { eyebrow: 'Screener', title: 'Screening workbench', checklist: ['VCP pattern', 'Hawkes process', 'Abnormal volume', 'Custom scan'] } },
       { path: 'backtest', loadComponent: () => import('./shared/components/simple-page.component').then((m) => m.SimplePageComponent), data: { eyebrow: 'Backtest', title: 'Strategy experimentation workspace', checklist: ['Strategy', 'Options', 'Stocks', 'Multi-asset'] } },
