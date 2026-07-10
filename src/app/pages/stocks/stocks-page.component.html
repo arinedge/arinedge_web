@@ -437,10 +437,193 @@
                 <span *ngIf="snapshot().intelligence as signal">{{ signal.confidence | percent:'1.0-0' }}</span>
                 <ng-template #noNexusSignal><div><small>Nexus</small><strong>No signal</strong></div></ng-template>
               </div>
-            </div>
-          </div>
-        </section>
+</div>
+</div>
+</section>
+
+<section class="ae-stock-market-lens-v2">
+  <div class="ae-stock-market-lens-v2-head">
+    <div>
+      <span>Market lens</span>
+      <strong>Positioning, flow and event context</strong>
+    </div>
+    <div class="ae-stock-market-lens-v2-meta">
+      <small>Snapshot {{ snapshot().as_of?.price | date:'dd MMM' }}</small>
+      <i class="fa-solid fa-wave-square"></i>
+    </div>
+  </div>
+
+  <div class="ae-stock-market-lens-v2-body">
+    <div class="ae-stock-market-lens-v2-range">
+      <div class="ae-stock-market-lens-v2-range-head">
+        <div>
+          <span>52-week position</span>
+          <strong>{{ snapshot().range_52w?.position_pct != null ? (snapshot().range_52w?.position_pct | number:'1.0-0') + '%' : '—' }}</strong>
+        </div>
+        <div class="ae-stock-market-lens-v2-range-meta">
+          <small>RSI 14</small>
+          <strong>{{ snapshot().technical?.rsi_14 != null ? (snapshot().technical?.rsi_14 | number:'1.1-1') : '—' }}</strong>
+        </div>
       </div>
+      <div class="ae-stock-range-track" [class.is-missing]="snapshot().range_52w?.position_pct == null">
+        <span [style.width.%]="rangePosition(snapshot().range_52w?.position_pct)"></span>
+        <i [style.left.%]="rangePosition(snapshot().range_52w?.position_pct)"></i>
+      </div>
+      <div class="ae-stock-range-values">
+        <span><small>Low</small> ₹{{ snapshot().range_52w?.low != null ? (snapshot().range_52w?.low | number:'1.0-2') : '—' }}</span>
+        <span><small>High</small> ₹{{ snapshot().range_52w?.high != null ? (snapshot().range_52w?.high | number:'1.0-2') : '—' }}</span>
+      </div>
+      <div class="ae-stock-market-lens-v2-mini-grid">
+        <div>
+          <small>vs SMA 50</small>
+          <strong>{{ snapshot().technical?.price_vs_sma_50_pct != null ? (snapshot().technical?.price_vs_sma_50_pct | number:'1.1-1') + '%' : '—' }}</strong>
+        </div>
+        <div>
+          <small>1M return</small>
+          <strong>{{ snapshot().technical?.return_1m != null ? (snapshot().technical?.return_1m | number:'1.1-1') + '%' : '—' }}</strong>
+        </div>
+        <div>
+          <small>6M return</small>
+          <strong>{{ snapshot().technical?.return_6m != null ? (snapshot().technical?.return_6m | number:'1.1-1') + '%' : '—' }}</strong>
+        </div>
+        <div>
+          <small>1Y return</small>
+          <strong>{{ snapshot().technical?.return_1y != null ? (snapshot().technical?.return_1y | number:'1.1-1') + '%' : '—' }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="ae-stock-market-lens-v2-cards">
+      <article class="ae-stock-market-lens-v2-card">
+        <div class="ae-stock-market-lens-v2-card-head">
+          <i class="fa-solid fa-gauge-high"></i>
+          <div>
+            <span>Risk regime</span>
+            <strong>{{ snapshot().risk?.volatility_band || '—' }}</strong>
+          </div>
+        </div>
+        <div class="ae-stock-market-lens-v2-card-grid">
+          <div>
+            <small>1Y volatility</small>
+            <strong>{{ snapshot().risk?.volatility_1y != null ? (snapshot().risk?.volatility_1y | number:'1.1-1') + '%' : '—' }}</strong>
+          </div>
+          <div>
+            <small>Observations</small>
+            <strong>{{ snapshot().risk?.return_observations ?? '—' }}</strong>
+          </div>
+          <div>
+            <small>SMA 50</small>
+            <strong>{{ snapshot().technical?.sma_50 != null ? ('₹' + (snapshot().technical?.sma_50 | number:'1.0-2')) : '—' }}</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="ae-stock-market-lens-v2-card">
+        <div class="ae-stock-market-lens-v2-card-head">
+          <i class="fa-solid fa-chart-column"></i>
+          <div>
+            <span>Liquidity</span>
+            <strong>{{ snapshot().liquidity?.volume_ratio != null ? (snapshot().liquidity?.volume_ratio | number:'1.1-1') + 'x' : '—' }}</strong>
+          </div>
+        </div>
+        <div class="ae-stock-market-lens-v2-card-grid">
+          <div>
+            <small>Latest volume</small>
+            <strong>{{ compactNumber(snapshot().liquidity?.volume) }}</strong>
+          </div>
+          <div>
+            <small>20D average</small>
+            <strong>{{ compactNumber(snapshot().liquidity?.average_volume_20) }}</strong>
+          </div>
+          <div>
+            <small>Samples</small>
+            <strong>{{ snapshot().liquidity?.volume_observations ?? '—' }}</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="ae-stock-market-lens-v2-card">
+        <div class="ae-stock-market-lens-v2-card-head">
+          <i class="fa-solid fa-layer-group"></i>
+          <div>
+            <span>F&amp;O state</span>
+            <strong>{{ snapshot().fno?.expiry ? (snapshot().fno?.expiry | date:'dd MMM') : 'No expiry' }}</strong>
+          </div>
+        </div>
+        <div class="ae-stock-market-lens-v2-card-grid">
+          <div>
+            <small>OI PCR</small>
+            <strong>{{ snapshot().fno?.pcr_oi != null ? (snapshot().fno?.pcr_oi | number:'1.2-2') : '—' }}</strong>
+          </div>
+          <div>
+            <small>ATM IV</small>
+            <strong>{{ snapshot().fno?.atm_iv != null ? (snapshot().fno?.atm_iv | number:'1.1-1') + '%' : '—' }}</strong>
+          </div>
+          <div>
+            <small>Call / put wall</small>
+            <strong>{{ snapshot().fno?.call_wall != null ? (snapshot().fno?.call_wall | number:'1.0-0') : '—' }} / {{ snapshot().fno?.put_wall != null ? (snapshot().fno?.put_wall | number:'1.0-0') : '—' }}</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="ae-stock-market-lens-v2-card">
+        <div class="ae-stock-market-lens-v2-card-head">
+          <i class="fa-solid fa-calendar-lines-pen"></i>
+          <div>
+            <span>Events</span>
+            <strong>{{ snapshot().events?.next_earnings?.report_date ? (snapshot().events?.next_earnings?.report_date | date:'dd MMM') : 'No scheduled date' }}</strong>
+          </div>
+        </div>
+        <div class="ae-stock-market-lens-v2-event-grid">
+          <div>
+            <small>EPS surprise</small>
+            <strong>{{ snapshot().events?.latest_earnings?.surprise_pct != null ? (snapshot().events?.latest_earnings?.surprise_pct | number:'1.1-1') + '%' : '—' }}</strong>
+          </div>
+          <div>
+            <small>Corporate action</small>
+            <strong [title]="snapshot().events?.latest_corporate_action?.purpose || ''">{{ snapshot().events?.latest_corporate_action?.purpose || '—' }}</strong>
+          </div>
+          <div>
+            <small>Ex / report date</small>
+            <strong>{{ snapshot().events?.latest_corporate_action?.ex_date || snapshot().events?.latest_earnings?.report_date || '—' }}</strong>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="ae-stock-market-lens-v2-footer">
+    <div class="ae-stock-market-lens-v2-activity">
+      <span class="ae-stock-market-lens-v2-pill">Spot {{ snapshot().fno?.spot_price != null ? ('₹' + (snapshot().fno?.spot_price | number:'1.0-2')) : '—' }}</span>
+      <span class="ae-stock-market-lens-v2-pill">Total OI {{ compactNumber(snapshot().fno?.total_oi) }}</span>
+      <span class="ae-stock-market-lens-v2-pill">Block {{ snapshot().activity?.block_deals_90d ?? 0 }}</span>
+      <span class="ae-stock-market-lens-v2-pill">Bulk {{ snapshot().activity?.bulk_deals_90d ?? 0 }}</span>
+      <span class="ae-stock-market-lens-v2-pill">Short sold {{ compactNumber(snapshot().activity?.latest_short_selling?.quantity) }}</span>
+      <span class="ae-stock-market-lens-v2-pill">OI change {{ compactNumber(snapshot().fno?.change_in_oi) }}</span>
+      <span class="ae-stock-market-lens-v2-pill">Option volume {{ compactNumber(snapshot().fno?.total_volume) }}</span>
+      <span class="ae-stock-market-lens-v2-pill">EPS est {{ snapshot().events?.next_earnings?.eps_estimate != null ? (snapshot().events?.next_earnings?.eps_estimate | number:'1.2-2') : '—' }}</span>
+    </div>
+
+    <div *ngIf="snapshot().intelligence as signal; else noLensSignal" class="ae-stock-market-lens-v2-signal">
+      <i class="fa-solid fa-bolt"></i>
+      <div>
+        <small>Nexus · {{ signal.event_time | date:'MMM d, HH:mm' }}</small>
+        <strong [title]="signal.title || ''">{{ signal.title || 'Latest signal' }}</strong>
+      </div>
+      <span>{{ signal.confidence | percent:'1.0-0' }}</span>
+    </div>
+    <ng-template #noLensSignal>
+      <div class="ae-stock-market-lens-v2-signal is-empty">
+        <i class="fa-regular fa-circle-question"></i>
+        <div>
+          <small>Nexus</small>
+          <strong>No signal in current snapshot</strong>
+        </div>
+      </div>
+    </ng-template>
+  </div>
+</section>
+</div>
 
       <div class="ae-stock-hero-metrics" aria-label="Valuation and quality snapshot">
         <div class="ae-stock-metric-lead"><span>Valuation &amp; quality</span><small>Key ratios at a glance</small></div>

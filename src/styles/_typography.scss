@@ -1,23 +1,21 @@
 @use 'sass:map';
-@use 'variables' as *;
 
-// Coinbase-inspired type scale — Inter weight 400 for display
 $type-scale: (
-  'display-xl': clamp(2rem, 1.55rem + 2vw, 3.5rem),         // 32-56px
-  'display-lg': clamp(1.75rem, 1.45rem + 1.6vw, 2.9rem),    // 28-46px
-  'display-md': clamp(1.5rem, 1.2rem + 1.2vw, 2.35rem),     // 24-38px
-  'display-sm': clamp(1.25rem, 1.05rem + 1vw, 1.9rem),      // 20-30px
-  'title-lg':   clamp(1.1rem, 0.95rem + 0.8vw, 1.6rem),     // 18-26px
-  'title-md':   1rem,   // 16px
-  'title-sm':   1rem,       // 16px
-  'body-md':    0.9375rem,  // 15px
-  'body-strong': 0.9375rem, // 15px
-  'body-sm':    0.8125rem,   // 13px
-  'caption':    0.75rem,  // 12px
-  'caption-strong': 0.6875rem, // 11px
-  'number-display': 0.9375rem,   // 15px
-  'button':     0.9375rem,       // 15px
-  'nav-link':   0.8125rem,   // 13px
+  'display-xl': clamp(2rem, 1.55rem + 2vw, 3.5rem),
+  'display-lg': clamp(1.75rem, 1.45rem + 1.6vw, 2.9rem),
+  'display-md': clamp(1.5rem, 1.2rem + 1.2vw, 2.35rem),
+  'display-sm': clamp(1.25rem, 1.05rem + 1vw, 1.9rem),
+  'title-lg': clamp(1.1rem, 0.95rem + 0.8vw, 1.6rem),
+  'title-md': 1rem,
+  'title-sm': 0.9375rem,
+  'body-md': 0.9375rem,
+  'body-strong': 0.9375rem,
+  'body-sm': 0.875rem,
+  'caption': 0.75rem,
+  'caption-strong': 0.75rem,
+  'number-display': 0.9375rem,
+  'button': 0.9375rem,
+  'nav-link': 0.8125rem,
 );
 
 @each $token, $size in $type-scale {
@@ -26,59 +24,122 @@ $type-scale: (
   }
 }
 
-// Display tokens — weight 400, negative letter-spacing
-h1, .h1, .display-xl {
+body {
+  line-height: 1.55;
+  text-rendering: optimizeLegibility;
+}
+
+p,
+li,
+dd,
+label,
+input,
+textarea,
+select,
+button {
+  line-height: 1.5;
+}
+
+small {
+  line-height: 1.4;
+}
+
+h1,
+.h1,
+.display-xl {
   font-size: map.get($type-scale, 'display-xl');
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  font-family: $font-display;
-  color: $ink;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  color: var(--ae-navy);
 }
 
-h2, .h2, .display-lg {
+h2,
+.h2,
+.display-lg {
   font-size: map.get($type-scale, 'display-lg');
-  font-weight: 400;
-  letter-spacing: -0.015em;
-  font-family: $font-display;
-  color: $ink;
+  font-weight: 760;
+  letter-spacing: -0.026em;
+  line-height: 1.1;
+  color: var(--ae-navy);
 }
 
-h3, .h3, .display-md {
+h3,
+.h3,
+.display-md {
   font-size: map.get($type-scale, 'display-md');
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  font-family: $font-display;
-  color: $ink;
+  font-weight: 740;
+  letter-spacing: -0.022em;
+  line-height: 1.14;
+  color: var(--ae-navy);
 }
 
-h4, .h4, .display-sm {
+h4,
+.h4,
+.display-sm,
+.title-lg {
   font-size: map.get($type-scale, 'display-sm');
-  font-weight: 400;
-  letter-spacing: -0.005em;
-  font-family: $font-display;
-  color: $ink;
+  font-weight: 720;
+  letter-spacing: -0.018em;
+  line-height: 1.18;
+  color: var(--ae-navy);
 }
 
-h5, .h5, .title-lg {
-  font-size: map.get($type-scale, 'title-lg');
-  font-weight: 400;
-  font-family: $font-display;
-  color: $ink;
-}
-
-h6, .h6, .title-md {
+h5,
+.h5,
+.title-md {
   font-size: map.get($type-scale, 'title-md');
-  font-weight: 600;
-  font-family: $font-body;
-  color: $ink;
+  font-weight: 680;
+  letter-spacing: -0.012em;
+  line-height: 1.24;
+  color: var(--ae-navy);
 }
 
-p, li, .lead, .body-md {
+h6,
+.h6,
+.title-sm {
+  font-size: map.get($type-scale, 'title-sm');
+  font-weight: 650;
+  letter-spacing: -0.008em;
+  line-height: 1.28;
+  color: var(--ae-navy);
+}
+
+.lead,
+.body-md {
   font-size: map.get($type-scale, 'body-md');
-  line-height: 1.45;
+  line-height: 1.6;
+  color: var(--ae-text);
 }
 
-.caption, small, .text-caption {
+.body-strong {
+  font-size: map.get($type-scale, 'body-strong');
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--ae-text);
+}
+
+.body-sm {
+  font-size: map.get($type-scale, 'body-sm');
+  line-height: 1.5;
+  color: var(--ae-text);
+}
+
+.caption,
+.text-caption {
   font-size: map.get($type-scale, 'caption');
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.caption-strong {
+  font-size: map.get($type-scale, 'caption-strong');
+  font-weight: 600;
   line-height: 1.35;
+}
+
+.ae-muted,
+.text-muted {
+  color: var(--ae-muted) !important;
+  font-weight: 500;
 }

@@ -63,6 +63,7 @@ interface StockSnapshot {
   } | null;
   technical?: {
     rsi_14?: number | null;
+    sma_50?: number | null;
     return_1m?: number | null;
     return_6m?: number | null;
     return_1y?: number | null;
@@ -78,6 +79,7 @@ interface StockSnapshot {
     put_wall?: number | null;
     total_oi?: number | null;
     change_in_oi?: number | null;
+    total_volume?: number | null;
   } | null;
   activity?: {
     block_deals_90d?: number;
@@ -100,6 +102,15 @@ interface StockSnapshot {
       ex_date?: string | null;
       purpose?: string | null;
     } | null;
+  } | null;
+  as_of?: {
+    price?: string | null;
+    profile?: string | null;
+    range?: string | null;
+    pe?: string | null;
+    activity?: string | null;
+    fno?: string | null;
+    nexus?: string | null;
   } | null;
 }
 
