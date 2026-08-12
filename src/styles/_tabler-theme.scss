@@ -1,0 +1,277 @@
+/*
+ * Tabler Core 1.4-inspired compatibility layer.
+ * The existing HTML and layouts stay intact; only shared visual primitives are
+ * normalized to Tabler's typography, surfaces, borders, radii and states.
+ */
+
+:root {
+  --bs-body-font-family: "Inter Var", Inter, -apple-system, BlinkMacSystemFont,
+    "San Francisco", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --bs-body-font-size: 0.875rem;
+  --bs-body-line-height: 1.4286;
+  --bs-body-color: var(--ae-text);
+  --bs-body-bg: var(--ae-bg);
+  --bs-primary: #074c6d;
+  --bs-primary-rgb: 37, 150, 190;
+  --bs-success: #16a36a;
+  --bs-success-rgb: 22, 163, 106;
+  --bs-danger: #dc3f4f;
+  --bs-danger-rgb: 220, 63, 79;
+  --bs-warning: #e5681e;
+  --bs-warning-rgb: 242, 140, 40;
+  --bs-secondary-color: var(--ae-muted);
+  --bs-border-color: var(--ae-border);
+  --bs-border-radius: var(--ae-radius-md);
+  --bs-border-radius-sm: var(--ae-radius-sm);
+  --bs-border-radius-lg: var(--ae-radius-lg);
+  --bs-link-color: var(--ae-blue);
+  --bs-link-hover-color: #074c6d;
+}
+
+::selection {
+  color: var(--ae-text);
+  background: rgba(7, 76, 109, 0.18);
+}
+
+:focus-visible {
+  outline: 2px solid rgba(7, 76, 109, 0.58);
+  outline-offset: 2px;
+}
+
+.card,
+.card-coinbase,
+.stat-card,
+.feature-card {
+  color: var(--ae-text);
+  background: var(--ae-surface-raised);
+  border: 1px solid rgba(7, 76, 109, 0.13);
+  border-radius: var(--ae-radius-lg);
+  box-shadow: var(--ae-shadow);
+}
+
+.card-coinbase,
+.feature-card {
+  padding: 1rem 1.25rem;
+}
+
+.stat-card {
+  padding: 1rem;
+}
+
+.card.elevated,
+.card-coinbase.elevated {
+  box-shadow: 0 4px 14px rgba(7, 76, 109, 0.09);
+}
+
+.card-coinbase.elevated:hover,
+.feature-card:hover,
+.stat-card:hover {
+  border-color: rgba(7, 76, 109, 0.28);
+  box-shadow: var(--ae-shadow-hover);
+  transform: translateY(-1px);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.card-header,
+.card-footer,
+.modal-footer {
+  background: #f4f6fc;
+  border-color: var(--ae-border);
+}
+
+.card-title,
+.modal-title {
+  color: var(--ae-text);
+  font-weight: 600;
+}
+
+.form-control,
+.form-select,
+.input-group-text {
+  min-height: 38px;
+  color: var(--ae-text);
+  background-color: var(--ae-surface);
+  border-color: var(--ae-border);
+  border-radius: var(--ae-radius-md);
+  box-shadow: 0 1px 1px rgba(31, 41, 55, 0.06);
+}
+
+.form-control-sm,
+.form-select-sm {
+  min-height: 32px;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: rgba(7, 76, 109, 0.7);
+  box-shadow: 0 0 0 0.2rem rgba(7, 76, 109, 0.12);
+}
+
+.form-control::placeholder {
+  color: #9ca3af;
+}
+
+.form-check-input:checked {
+  background-color: var(--ae-blue);
+  border-color: var(--ae-blue);
+}
+
+.dropdown-menu {
+  padding: 0.25rem;
+  border-color: rgba(7, 76, 109, 0.1);
+  border-radius: var(--ae-radius-md);
+  box-shadow: 0 16px 24px 2px rgba(0, 0, 0, 0.07),
+    0 6px 30px 5px rgba(0, 0, 0, 0.06);
+}
+
+.dropdown-item {
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--ae-radius-sm);
+  font-size: 0.875rem;
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+  color: var(--ae-text);
+  background: rgba(107, 114, 128, 0.08);
+}
+
+.dropdown-item.active,
+.dropdown-item:active {
+  color: var(--ae-blue);
+  background: rgba(7, 76, 109, 0.07);
+}
+
+.modal-content,
+.offcanvas {
+  border: 0;
+  border-radius: var(--ae-radius-lg);
+  box-shadow: 0 16px 32px rgba(31, 41, 55, 0.16);
+}
+
+.modal-header {
+  border-color: var(--ae-border);
+}
+
+.table {
+  --bs-table-color: var(--ae-text);
+  --bs-table-bg: transparent;
+  --bs-table-border-color: rgba(7, 76, 109, 0.12);
+  --bs-table-striped-bg: rgba(7, 76, 109, 0.025);
+  --bs-table-hover-bg: rgba(7, 76, 109, 0.07);
+  margin-bottom: 0;
+  vertical-align: middle;
+}
+
+.table > thead > tr > th {
+  padding: 0.5rem 0.75rem;
+  color: rgba(255, 255, 255, 0.88);
+  background: var(--ae-blue-deep);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  border-bottom: 2px solid var(--ae-blue);
+}
+
+.table > tbody > tr > td {
+  padding: 0.75rem;
+}
+
+.badge {
+  border-radius: var(--ae-radius-sm);
+  font-weight: 500;
+}
+
+.nav-tabs {
+  border-color: var(--ae-border);
+}
+
+.nav-tabs .nav-link {
+  color: var(--ae-muted);
+  border-radius: var(--ae-radius-md) var(--ae-radius-md) 0 0;
+}
+
+.nav-tabs .nav-link.active {
+  color: var(--ae-text);
+  border-color: var(--ae-border) var(--ae-border) var(--ae-surface);
+  font-weight: 500;
+  box-shadow: inset 0 -2px 0 var(--ae-blue);
+}
+
+.pagination {
+  --bs-pagination-color: var(--ae-text);
+  --bs-pagination-hover-color: var(--ae-blue);
+  --bs-pagination-hover-bg: rgba(7, 76, 109, 0.07);
+  --bs-pagination-active-bg: var(--ae-blue);
+  --bs-pagination-active-border-color: var(--ae-blue);
+}
+
+.progress {
+  height: 0.5rem;
+  background: var(--ae-border);
+  border-radius: var(--ae-radius-md);
+}
+
+.alert {
+  border-color: currentColor;
+  border-radius: var(--ae-radius-lg);
+}
+
+.ae-sidebar,
+.ae-topbar {
+  border-color: var(--ae-border);
+}
+
+.ae-topbar {
+  background: rgba(255, 253, 251, 0.94);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 2px 12px rgba(7, 76, 109, 0.06);
+}
+
+.ae-sidebar {
+  background: #ffffff;
+  border-right-color: var(--ae-border);
+  box-shadow: 3px 0 14px rgba(7, 76, 109, 0.07);
+}
+
+.ae-chip,
+.ae-market-chip {
+  border-radius: var(--ae-radius-md);
+  font-weight: 500;
+}
+
+.text-success,
+.up,
+.positive {
+  color: var(--ae-green) !important;
+}
+
+.text-danger,
+.down,
+.negative {
+  color: var(--ae-red) !important;
+}
+
+.bg-success {
+  background-color: var(--ae-green) !important;
+}
+
+.bg-danger {
+  background-color: var(--ae-red) !important;
+}
+
+.bg-warning {
+  background-color: var(--ae-orange) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

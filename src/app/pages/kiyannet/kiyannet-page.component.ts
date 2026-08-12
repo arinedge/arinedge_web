@@ -13,14 +13,6 @@ import { GraphService, CanonicalEntity, Relationship, EntitySearchParams } from 
   imports: [CommonModule, CommandBarComponent, EntityListComponent, EntityPanelComponent, GraphCanvasComponent, TimeScrubberComponent],
   template: `
     <section class="ae-page">
-      <div class="ae-section-title">
-        <div>
-          <p class="ae-eyebrow">Kiyannet Event Intelligence</p>
-          <h3>From headline to affected entities</h3>
-          <p class="ae-muted">Map headlines into entities, sectors, projects, and risk context. The interactive graph remains the primary workspace.</p>
-        </div>
-      </div>
-
       <div class="ae-card mb-3">
         <app-command-bar
           (searchChange)="onSearch($event)"

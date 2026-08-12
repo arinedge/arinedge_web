@@ -596,7 +596,7 @@ export class StocksPageComponent implements AfterViewInit, OnDestroy {
   private chartBase(): EChartsOption {
     return {
       animationDuration: 300,
-      color: ['#006DFF', '#0F9F6E', '#F59E0B', '#64748B', '#DC2626'],
+      color: ['#074c6d', '#16a36a', '#e5681e', '#64748B', '#dc3f4f'],
       textStyle: { fontFamily: 'inherit', color: '#64748B' },
       tooltip: {
         trigger: 'axis',
@@ -838,8 +838,8 @@ export class StocksPageComponent implements AfterViewInit, OnDestroy {
         data: series,
         smooth: true,
         showSymbol: false,
-        lineStyle: { color: isUp ? '#0F9F6E' : '#DC2626', width: 1.5 },
-        areaStyle: { color: isUp ? 'rgba(15,159,110,0.08)' : 'rgba(220,38,38,0.08)' },
+        lineStyle: { color: isUp ? '#16a36a' : '#dc3f4f', width: 1.5 },
+        areaStyle: { color: isUp ? 'rgba(22, 163, 106,0.08)' : 'rgba(220, 63, 79,0.08)' },
       }],
       tooltip: { show: false },
     };
@@ -852,7 +852,7 @@ export class StocksPageComponent implements AfterViewInit, OnDestroy {
       yAxis: { show: false },
       series: [{
         type: 'bar',
-        data: series.map((v) => ({ value: v, itemStyle: { color: 'rgba(0,109,255,0.35)' } })),
+        data: series.map((v) => ({ value: v, itemStyle: { color: 'rgba(7, 76, 109,0.35)' } })),
         barMaxWidth: 3,
         barGap: 0.3,
       }],
@@ -872,7 +872,7 @@ export class StocksPageComponent implements AfterViewInit, OnDestroy {
         type: 'bar',
         data: sorted.map((row: any) => ({
           value: Number(row.percent_change),
-          itemStyle: { color: Number(row.percent_change) >= 0 ? '#0F9F6E' : '#DC2626', borderRadius: [0, 3, 3, 0] },
+          itemStyle: { color: Number(row.percent_change) >= 0 ? '#16a36a' : '#dc3f4f', borderRadius: [0, 3, 3, 0] },
         })),
         barMaxWidth: 10,
       }],
@@ -889,7 +889,7 @@ export class StocksPageComponent implements AfterViewInit, OnDestroy {
         value: Math.max(Number(row.market_cap_cr) || 1, 1),
         change: Number(row.change_pct),
         company: row.company_name,
-        itemStyle: { color: Number(row.change_pct) >= 0 ? '#0F9F6E' : '#DC2626' },
+        itemStyle: { color: Number(row.change_pct) >= 0 ? '#16a36a' : '#dc3f4f' },
       });
     }
     return {
@@ -940,7 +940,7 @@ export class StocksPageComponent implements AfterViewInit, OnDestroy {
         type: 'bar',
         data: combined.map((r: any) => ({
           value: Number(r.change_pct),
-          itemStyle: { color: Number(r.change_pct) >= 0 ? '#0F9F6E' : '#DC2626', borderRadius: [0, 2, 2, 0] },
+          itemStyle: { color: Number(r.change_pct) >= 0 ? '#16a36a' : '#dc3f4f', borderRadius: [0, 2, 2, 0] },
         })),
         barMaxWidth: 10,
       }],
@@ -1156,7 +1156,7 @@ export class StocksPageComponent implements AfterViewInit, OnDestroy {
         enabled_features: ['header_in_fullscreen_mode'],
         disabled_features: ['use_localstorage_for_settings'],
         favorites: { intervals: ['1D', '1W', '1M'] },
-        loading_screen: { backgroundColor: '#ffffff', foregroundColor: '#006dff' },
+        loading_screen: { backgroundColor: '#ffffff', foregroundColor: '#074c6d' },
       });
     } catch (error) {
       this.error = error instanceof Error ? error.message : 'Unable to initialize the chart.';

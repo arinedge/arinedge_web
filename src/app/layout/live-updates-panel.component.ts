@@ -90,7 +90,7 @@ interface LiveUpdateItem {
       gap: 10px;
       padding: 10px;
       border-radius: 12px;
-      background: #f8fbff;
+      background: #eaf6fa;
       border: 1px solid #e2e8f0;
       align-items: flex-start;
     }
@@ -101,7 +101,7 @@ interface LiveUpdateItem {
       border-radius: 50%;
       background: var(--ae-blue);
       margin-top: 5px;
-      box-shadow: 0 0 0 8px rgba(0, 109, 255, 0.08);
+      box-shadow: 0 0 0 8px rgba(7, 76, 109, 0.08);
     }
 
     .ae-live-summary strong {

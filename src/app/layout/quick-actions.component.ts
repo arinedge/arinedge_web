@@ -116,13 +116,13 @@ import { MarketDataService } from '../shared/services/market-data';
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #ef4444;
-      box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.12);
+      background: #dc3f4f;
+      box-shadow: 0 0 0 6px rgba(220, 63, 79, 0.12);
     }
 
     @keyframes pulseFlash {
       0% { transform: scale(1); box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08); }
-      50% { transform: scale(1.04); box-shadow: 0 0 0 8px rgba(0, 109, 255, 0.08), 0 10px 28px rgba(15, 23, 42, 0.08); }
+      50% { transform: scale(1.04); box-shadow: 0 0 0 8px rgba(7, 76, 109, 0.08), 0 10px 28px rgba(15, 23, 42, 0.08); }
       100% { transform: scale(1); box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08); }
     }
 

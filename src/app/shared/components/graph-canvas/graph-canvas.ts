@@ -6,10 +6,10 @@ import { CanonicalEntity, GraphMetric, Relationship } from '../../services/graph
 dagre(cytoscape);
 
 const ENTITY_COLORS: Record<string, string> = {
-  'Public Company': '#006DFF',
-  Person: '#0F9F6E',
-  'Private Company': '#009DFF',
-  Country: '#F59E0B',
+  'Public Company': '#074c6d',
+  Person: '#16a36a',
+  'Private Company': '#074c6d',
+  Country: '#074c6d',
 };
 
 const DEFAULT_COLOR = '#64748B';
@@ -176,10 +176,10 @@ export class GraphCanvasComponent implements AfterViewInit, OnChanges, OnDestroy
       {
         selector: 'node:selected',
         style: {
-          'border-color': '#006DFF',
+          'border-color': '#074c6d',
           'border-width': 3,
           'outline-width': 3,
-          'outline-color': '#006DFF',
+          'outline-color': '#074c6d',
           'outline-opacity': 0.6,
           'outline-offset': 4,
           'background-opacity': 1,
@@ -217,7 +217,7 @@ export class GraphCanvasComponent implements AfterViewInit, OnChanges, OnDestroy
     const idSet = new Set(entityIds.map((id) => id.toString()));
     this.cy.nodes().forEach((node) => {
       if (idSet.has(node.id())) {
-        node.style({ opacity: 1, 'border-color': '#F59E0B', 'border-width': 3 });
+        node.style({ opacity: 1, 'border-color': '#074c6d', 'border-width': 3 });
       } else {
         node.style({ opacity: 0.15 });
       }
@@ -226,7 +226,7 @@ export class GraphCanvasComponent implements AfterViewInit, OnChanges, OnDestroy
       const srcInPath = idSet.has(edge.source().id());
       const tgtInPath = idSet.has(edge.target().id());
       if (srcInPath && tgtInPath) {
-        edge.style({ opacity: 1, 'line-color': '#F59E0B' });
+        edge.style({ opacity: 1, 'line-color': '#074c6d' });
       } else {
         edge.style({ opacity: 0.1 });
       }

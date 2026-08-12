@@ -3,8 +3,8 @@
   gap: 14px;
 }
 
-.ae-options-page .btn-outline-secondary { border-color: #d7e3f4; color: var(--ae-navy); font-weight: 700; }
-.ae-options-page .btn-outline-secondary:hover { border-color: var(--ae-blue); background: #eef4ff; color: var(--ae-blue); }
+.ae-options-page .btn-outline-secondary { border-color: #eaf6fa; color: var(--ae-navy); font-weight: 700; }
+.ae-options-page .btn-outline-secondary:hover { border-color: var(--ae-blue); background: #eaf6fa; color: var(--ae-blue); }
 
 .ae-subtitle {
   margin: 0;
@@ -112,7 +112,7 @@
 .ae-options-select:focus,
 .ae-options-inputs .form-control:focus {
   border-color: var(--ae-blue);
-  box-shadow: 0 0 0 3px rgba(0, 109, 255, 0.12);
+  box-shadow: 0 0 0 3px rgba(7, 76, 109, 0.12);
 }
 
 .ae-options-actions {
@@ -214,7 +214,7 @@
 }
 
 .ae-options-tab.active {
-  background: #eef4ff;
+  background: #eaf6fa;
   color: var(--ae-blue);
 }
 
@@ -426,7 +426,7 @@
 }
 
 .ae-chain-pill.is-call {
-  background: rgba(0, 109, 255, 0.08);
+  background: rgba(7, 76, 109, 0.08);
   color: var(--ae-blue);
 }
 
@@ -436,7 +436,7 @@
 }
 
 .ae-chain-pill.is-put {
-  background: rgba(220, 38, 38, 0.08);
+  background: rgba(220, 63, 79, 0.08);
   color: var(--ae-red);
 }
 
@@ -552,19 +552,19 @@
 }
 
 .ae-options-chain-row:hover {
-  background: #f8fbff;
+  background: #eaf6fa;
 }
 
 .ae-options-chain-row.is-focused {
-  box-shadow: inset 0 0 0 1px rgba(0, 109, 255, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(7, 76, 109, 0.18);
 }
 
 .ae-options-chain-row.ae-row-call-wall {
-  background: linear-gradient(90deg, rgba(0, 109, 255, 0.06), rgba(255, 255, 255, 0.92));
+  background: rgba(7, 76, 109, 0.06);
 }
 
 .ae-options-chain-row.ae-row-put-wall {
-  background: linear-gradient(90deg, rgba(220, 38, 38, 0.05), rgba(255, 255, 255, 0.92));
+  background: rgba(220, 63, 79, 0.05);
 }
 
 .ae-options-chain-row.ae-row-max-pain {
@@ -572,15 +572,15 @@
 }
 
 .ae-options-chain-row.is-atm {
-  background: #eef4ff;
+  background: #eaf6fa;
 }
 
 .ae-options-chain-row.is-above {
-  background: linear-gradient(90deg, rgba(239, 68, 68, 0.04) 0%, rgba(255, 255, 255, 0.92) 45%, rgba(255, 255, 255, 1) 100%);
+  background: rgba(220, 63, 79, 0.04);
 }
 
 .ae-options-chain-row.is-below {
-  background: linear-gradient(90deg, rgba(16, 185, 129, 0.04) 0%, rgba(255, 255, 255, 0.92) 55%, rgba(239, 246, 255, 1) 100%);
+  background: rgba(22, 163, 106, 0.04);
 }
 
 .ae-chain-col.metric {
@@ -600,29 +600,29 @@
 }
 
 .ae-chain-col.ce.metric.itm {
-  background: rgba(15, 159, 110, 0.08);
+  background: rgba(22, 163, 106, 0.08);
 }
 
 .ae-chain-col.ce {
-  background: rgba(0, 109, 255, 0.02);
+  background: rgba(7, 76, 109, 0.02);
 }
 
 .ae-chain-col.pe.metric.itm {
-  background: rgba(220, 38, 38, 0.08);
+  background: rgba(220, 63, 79, 0.08);
 }
 
 .ae-chain-col.pe {
-  background: rgba(220, 38, 38, 0.02);
+  background: rgba(220, 63, 79, 0.02);
 }
 
 .ae-chain-col.strike {
   flex-direction: column;
   gap: 2px;
-  background: #f4f8ff;
+  background: #eaf6fa;
   position: relative;
   overflow: visible;
-  border-left: 1px solid #dbe7f7;
-  border-right: 1px solid #dbe7f7;
+  border-left: 1px solid #eaf6fa;
+  border-right: 1px solid #eaf6fa;
 }
 
 .ae-chain-col.strike strong {
@@ -729,7 +729,7 @@
 .ae-options-chain-header .sticky { background: var(--ae-blue); }
 
 .ae-options-chain-row.is-atm .sticky {
-  background: #eef4ff;
+  background: #eaf6fa;
 }
 
 .ae-muted-value {
@@ -847,8 +847,8 @@
 }
 
 .ae-surface-cell.is-selected {
-  background: #eef4ff;
-  border-color: rgba(0, 109, 255, 0.18);
+  background: #eaf6fa;
+  border-color: rgba(7, 76, 109, 0.18);
 }
 
 .ae-surface-cell span {
@@ -908,8 +908,8 @@
 }
 
 .ae-expiry-card.is-selected {
-  background: #eef4ff;
-  border-color: rgba(0, 109, 255, 0.18);
+  background: #eaf6fa;
+  border-color: rgba(7, 76, 109, 0.18);
 }
 
 .ae-expiry-stats {
@@ -1062,19 +1062,19 @@
 }
 
 .ae-scenario-cell[data-level='Low'] {
-  background: rgba(15, 159, 110, 0.08);
+  background: rgba(22, 163, 106, 0.08);
 }
 
 .ae-scenario-cell[data-level='Medium'] {
-  background: rgba(245, 158, 11, 0.08);
+  background: rgba(229, 104, 30, 0.08);
 }
 
 .ae-scenario-cell[data-level='High'] {
-  background: rgba(245, 158, 11, 0.14);
+  background: rgba(229, 104, 30, 0.14);
 }
 
 .ae-scenario-cell[data-level='Extreme'] {
-  background: rgba(220, 38, 38, 0.1);
+  background: rgba(220, 63, 79, 0.1);
 }
 
 .ae-strategy-shell {

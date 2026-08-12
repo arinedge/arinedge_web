@@ -17,14 +17,6 @@ declare global {
   imports: [CommonModule],
   template: `
     <section class="ae-page">
-      <div class="ae-section-title">
-        <div>
-          <p class="ae-eyebrow">Market Intelligence</p>
-          <h3>Market Intelligence Control Room</h3>
-          <p class="ae-muted">Live index data, anomaly context, event chains, and risk signals arranged in a calm, evidence-first interface.</p>
-        </div>
-      </div>
-
       <div class="row g-3 mb-3">
         <div class="col-6 col-xl-3" *ngFor="let item of kpis">
           <div class="ae-card ae-kpi">
@@ -147,7 +139,7 @@ export class DashboardPageComponent implements AfterViewInit, OnDestroy {
         favorites: {
           intervals: ['1D', '1W', '1M'],
         },
-        loading_screen: { backgroundColor: '#ffffff', foregroundColor: '#006dff' },
+        loading_screen: { backgroundColor: '#ffffff', foregroundColor: '#074c6d' },
         overrides: {
           'paneProperties.background': '#ffffff',
           'paneProperties.vertGridProperties.color': '#eef2f7',

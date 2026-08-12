@@ -4,7 +4,7 @@
   height: 42px;
   background: #F8FAFC;
   border: 1px solid var(--ae-border);
-  border-radius: 12px;
+  border-radius: var(--ae-radius-md);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -28,16 +28,14 @@
 
 .ae-form .form-label {
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   color: var(--ae-muted);
-  font-weight: 800;
+  font-weight: 500;
 }
 
 .ae-form .form-control,
 .ae-form .form-select {
-  border-radius: 14px;
+  border-radius: var(--ae-radius-md);
   border-color: var(--ae-border);
-  box-shadow: none;
+  box-shadow: 0 1px 1px rgba(31, 41, 55, 0.06);
 }
-

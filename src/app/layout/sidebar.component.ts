@@ -13,7 +13,7 @@ import { LayoutStateService } from '../core/services/layout-state.service';
     <aside class="ae-sidebar" [class.open]="layout.sidebarOpen()">
       <div class="ae-brand-rail">
         <a routerLink="/dashboard" class="ae-brand-mark" title="ArinEdge dashboard" aria-label="ArinEdge dashboard">
-          <img src="/assets/logo/arinedge-favicon-dark.png" alt="ArinEdge">
+          <img src="/assets/logo/arinedge-mark.svg" alt="ArinEdge">
         </a>
       </div>
 
@@ -47,11 +47,11 @@ import { LayoutStateService } from '../core/services/layout-state.service';
       gap: 4px;
       min-height: 48px;
       padding: 6px 3px;
-      border-radius: 11px;
-      color: #52657f;
+      border-radius: 7px;
+      color: #334155;
       text-align: center;
       font-size: 9.5px;
-      font-weight: 700;
+      font-weight: 650;
       line-height: 1.05;
       border: 1px solid transparent;
       width: 100%;
@@ -65,7 +65,7 @@ import { LayoutStateService } from '../core/services/layout-state.service';
     .ae-nav-item i {
       font-size: 18px;
       width: auto;
-      color: #60748f;
+      color: #475569;
     }
 
     .ae-nav-item span {
@@ -76,21 +76,28 @@ import { LayoutStateService } from '../core/services/layout-state.service';
     }
 
     .ae-nav-item:hover {
-      background: #eef2f7;
-      color: var(--ae-navy);
+      background: #f1f5f9;
+      color: #074c6d;
+    }
+
+    .ae-nav-item:hover i {
+      color: #074c6d;
     }
 
     .ae-nav-item.active {
-      background: #e9eef4;
-      color: var(--ae-blue);
+      background: #074c6d;
+      color: #fff;
+      border-color: #074c6d;
+      box-shadow: 0 3px 8px rgba(7, 76, 109, 0.18);
+      font-weight: 700;
     }
 
     .ae-nav-item.active i {
-      color: var(--ae-blue);
+      color: #fff;
     }
 
     .ae-nav-item:focus-visible {
-      outline: 2px solid rgba(0, 109, 255, 0.18);
+      outline: 2px solid rgba(7, 76, 109, 0.5);
       outline-offset: 2px;
     }
 
@@ -104,10 +111,10 @@ import { LayoutStateService } from '../core/services/layout-state.service';
     .ae-brand-mark {
       width: 32px;
       height: 32px;
-      border-radius: 13px;
-      border: 1px solid rgba(3, 19, 38, 0.08);
+      border-radius: 8px;
+      border: 1px solid rgba(7, 76, 109, 0.14);
       background: #fff;
-      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 4px 12px rgba(7, 76, 109, 0.1);
       display: grid;
       place-items: center;
       overflow: hidden;
@@ -126,7 +133,7 @@ import { LayoutStateService } from '../core/services/layout-state.service';
       overflow-x: hidden;
       padding-right: 2px;
       scrollbar-width: thin;
-      scrollbar-color: rgba(148, 163, 184, 0.55) transparent;
+      scrollbar-color: rgba(7, 76, 109, 0.24) transparent;
     }
 
     .ae-nav-scroll::-webkit-scrollbar {
@@ -138,7 +145,7 @@ import { LayoutStateService } from '../core/services/layout-state.service';
     }
 
     .ae-nav-scroll::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.55);
+      background: rgba(7, 76, 109, 0.24);
       border-radius: 999px;
     }
   `],

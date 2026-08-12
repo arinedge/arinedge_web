@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 420" role="img" aria-labelledby="title desc">
+  <title id="title">ArinEdge</title>
+  <desc id="desc">ArinEdge brand wordmark with a blue and orange geometric mark.</desc>
+  <g transform="translate(24 18) scale(.75)">
+    <circle cx="286" cy="76" r="49" fill="#074c6d"/>
+    <path fill="#074c6d" d="m82 244 176-110-23 56L82 305z"/>
+    <path fill="#e5681e" d="m82 316 132-126v248H82z"/>
+    <path fill="#074c6d" d="m232 202 124-94v330H232z"/>
+  </g>
+  <text x="350" y="316" fill="#074c6d" font-family="Georgia, 'Times New Roman', serif" font-size="292" font-weight="400" letter-spacing="-10">Arin</text>
+  <text x="915" y="316" fill="#e5681e" font-family="Georgia, 'Times New Roman', serif" font-size="292" font-weight="400" letter-spacing="-10">Edge</text>
+</svg>

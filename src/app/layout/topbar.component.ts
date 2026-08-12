@@ -150,7 +150,7 @@ const ALERTS: TopbarAlertVm[] = [
       gap: 10px;
       padding: 8px 10px;
       border: 1px solid #e5e7eb;
-      border-radius: 14px;
+      border-radius: 8px;
       background: #fff;
       overflow: hidden;
       position: relative;
@@ -165,7 +165,7 @@ const ALERTS: TopbarAlertVm[] = [
       display: grid;
       place-items: center;
       font-size: 0.62rem;
-      font-weight: 900;
+      font-weight: 700;
       letter-spacing: 0.12em;
       text-transform: uppercase;
     }
@@ -180,7 +180,7 @@ const ALERTS: TopbarAlertVm[] = [
     .ae-alert-ticker-body strong {
       color: var(--ae-navy);
       font-size: 0.8rem;
-      font-weight: 900;
+      font-weight: 700;
       line-height: 1.1;
       white-space: nowrap;
       overflow: hidden;
@@ -198,46 +198,46 @@ const ALERTS: TopbarAlertVm[] = [
     }
 
     .ae-alert-ticker.is-warning {
-      border-color: rgba(245, 158, 11, 0.22);
-      border-left-color: #f59e0b;
-      background: linear-gradient(180deg, #fffdf8 0%, #fff 100%);
+      border-color: rgba(229, 104, 30, 0.22);
+      border-left-color: #e5681e;
+      background: #fffdf8;
     }
 
     .ae-alert-ticker.is-warning .ae-alert-badge {
-      background: rgba(245, 158, 11, 0.12);
-      color: #b45309;
+      background: rgba(229, 104, 30, 0.12);
+      color: #e5681e;
     }
 
     .ae-alert-ticker.is-success {
-      border-color: rgba(15, 159, 110, 0.22);
-      border-left-color: #0f9f6e;
-      background: linear-gradient(180deg, #f8fffb 0%, #fff 100%);
+      border-color: rgba(22, 163, 106, 0.22);
+      border-left-color: #16a36a;
+      background: #e8f7f0;
     }
 
     .ae-alert-ticker.is-success .ae-alert-badge {
-      background: rgba(15, 159, 110, 0.12);
+      background: rgba(22, 163, 106, 0.12);
       color: var(--ae-green);
     }
 
     .ae-alert-ticker.is-info {
-      border-color: rgba(0, 109, 255, 0.22);
-      border-left-color: #006dff;
-      background: linear-gradient(180deg, #f8fbff 0%, #fff 100%);
+      border-color: rgba(7, 76, 109, 0.22);
+      border-left-color: #074c6d;
+      background: #eaf6fa;
     }
 
     .ae-alert-ticker.is-info .ae-alert-badge {
-      background: rgba(0, 109, 255, 0.12);
+      background: rgba(7, 76, 109, 0.12);
       color: var(--ae-blue);
     }
 
     .ae-alert-ticker.is-danger {
-      border-color: rgba(220, 38, 38, 0.22);
-      border-left-color: #dc2626;
-      background: linear-gradient(180deg, #fff8f8 0%, #fff 100%);
+      border-color: rgba(220, 63, 79, 0.22);
+      border-left-color: #dc3f4f;
+      background: #fdecef;
     }
 
     .ae-alert-ticker.is-danger .ae-alert-badge {
-      background: rgba(220, 38, 38, 0.12);
+      background: rgba(220, 63, 79, 0.12);
       color: var(--ae-red);
     }
 
@@ -266,7 +266,7 @@ const ALERTS: TopbarAlertVm[] = [
       display: grid;
       place-items: center;
       background: #eef2ff;
-      color: #4338ca;
+      color: #074c6d;
       flex: 0 0 auto;
     }
 
@@ -341,7 +341,7 @@ const ALERTS: TopbarAlertVm[] = [
       display: grid;
       place-items: center;
       background: #eef2ff;
-      color: #4338ca;
+      color: #074c6d;
       font-size: 0.72rem;
       font-weight: 800;
       flex: 0 0 auto;
@@ -372,11 +372,11 @@ const ALERTS: TopbarAlertVm[] = [
     }
 
     .ae-user-menu-logout {
-      color: #dc2626;
+      color: #dc3f4f;
     }
 
     .ae-user-menu-logout i {
-      color: #dc2626;
+      color: #dc3f4f;
     }
 
     .ae-user-menu-divider {
@@ -386,7 +386,7 @@ const ALERTS: TopbarAlertVm[] = [
     }
 
     .ae-crown {
-      color: #d4af37 !important;
+      color: var(--ae-blue) !important;
     }
 
     .ae-market-session {
@@ -407,20 +407,20 @@ const ALERTS: TopbarAlertVm[] = [
 
     .ae-market-session span {
       font-size: 0.63rem;
-      font-weight: 900;
+      font-weight: 700;
       letter-spacing: 0.14em;
       text-transform: uppercase;
     }
 
     .ae-market-session strong {
       font-size: 0.8rem;
-      font-weight: 900;
+      font-weight: 700;
       letter-spacing: -0.01em;
     }
 
     .ae-market-session.is-open {
-      border-color: rgba(15, 159, 110, 0.2);
-      background: #f4fbf8;
+      border-color: rgba(22, 163, 106, 0.2);
+      background: #e8f7f0;
     }
 
     .ae-market-session.is-open span,
@@ -429,8 +429,8 @@ const ALERTS: TopbarAlertVm[] = [
     }
 
     .ae-market-session.is-closed {
-      border-color: rgba(220, 38, 38, 0.18);
-      background: #fff7f7;
+      border-color: rgba(220, 63, 79, 0.18);
+      background: #fdecef;
     }
 
     .ae-market-session.is-closed span,
@@ -442,7 +442,7 @@ const ALERTS: TopbarAlertVm[] = [
       display: block;
       color: var(--ae-navy);
       font-size: 0.66rem;
-      font-weight: 850;
+      font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       line-height: 1;

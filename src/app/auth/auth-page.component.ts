@@ -23,7 +23,7 @@ type AuthMode = 'login' | 'signup' | 'forgot' | 'reset';
       <div class="ae-auth-shell">
         <div class="ae-auth-brand">
           <div class="ae-auth-logo-frame">
-            <img src="/assets/logo/arinedge-favicon-dark.png" alt="ArinEdge">
+            <img src="/assets/logo/arinedge-mark.svg" alt="ArinEdge">
           </div>
           <p class="ae-auth-kicker">ARINEDGE</p>
           <h1>Market Intelligence for India</h1>
@@ -205,10 +205,7 @@ type AuthMode = 'login' | 'signup' | 'forgot' | 'reset';
       padding: 48px 20px 28px;
       display: grid;
       place-items: center;
-      background:
-        radial-gradient(circle at 50% 18%, rgba(0, 109, 255, 0.08), transparent 28%),
-        radial-gradient(circle at 20% 22%, rgba(3, 19, 38, 0.05), transparent 18%),
-        #f6f8fb;
+      background: #f6f8fb;
       overflow: hidden;
     }
 
@@ -224,8 +221,8 @@ type AuthMode = 'login' | 'signup' | 'forgot' | 'reset';
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: rgba(0, 109, 255, 0.18);
-      box-shadow: 0 0 0 8px rgba(0, 109, 255, 0.03);
+      background: rgba(7, 76, 109, 0.18);
+      box-shadow: 0 0 0 8px rgba(7, 76, 109, 0.03);
       animation: drift 18s linear infinite;
     }
 
@@ -357,7 +354,7 @@ type AuthMode = 'login' | 'signup' | 'forgot' | 'reset';
       height: 34px;
       flex: 0 0 auto;
       border-radius: 11px;
-      background: #eaf2ff;
+      background: #eaf6fa;
       color: var(--ae-blue);
       display: grid;
       place-items: center;
@@ -416,8 +413,8 @@ type AuthMode = 'login' | 'signup' | 'forgot' | 'reset';
     }
 
     .ae-input:focus {
-      border-color: rgba(0, 109, 255, 0.75);
-      box-shadow: 0 0 0 4px rgba(0, 109, 255, 0.11);
+      border-color: rgba(7, 76, 109, 0.75);
+      box-shadow: 0 0 0 4px rgba(7, 76, 109, 0.11);
     }
 
     .ae-form-links {
@@ -446,11 +443,11 @@ type AuthMode = 'login' | 'signup' | 'forgot' | 'reset';
       font-weight: 700;
       letter-spacing: -0.01em;
       transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
-      box-shadow: 0 12px 28px rgba(0, 109, 255, 0.18);
+      box-shadow: 0 12px 28px rgba(7, 76, 109, 0.18);
     }
 
     .ae-submit-btn:hover {
-      background: #005be0;
+      background: #074c6d;
       transform: translateY(-1px);
     }
 
@@ -477,7 +474,7 @@ type AuthMode = 'login' | 'signup' | 'forgot' | 'reset';
     }
 
     .ae-sso-btn:hover {
-      background: #f8fbff;
+      background: #eaf6fa;
       border-color: #cfd9e7;
       transform: translateY(-1px);
     }

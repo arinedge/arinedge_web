@@ -63,12 +63,12 @@
 
   &:hover {
     color: $primary !important;
-    background: rgba(8,33,64,0.06);
+    background: rgba(7, 76, 109,0.06);
   }
 
   &.active {
     color: $primary !important;
-    background: rgba(8,33,64,0.06);
+    background: rgba(7, 76, 109,0.06);
     font-weight: 600;
     position: relative;
 
@@ -213,7 +213,7 @@
   width: 32px;
   height: 32px;
   border-radius: $radius-full;
-  background: linear-gradient(135deg, $secondary, $secondary-hover);
+  background: $secondary;
   color: $on-primary;
   font-weight: 700;
   font-size: 0.8rem;
@@ -269,7 +269,7 @@
   font-size: 0.5rem;
   font-weight: 800;
   color: $on-primary;
-  background: linear-gradient(135deg, #ff4757, #e6384a);
+  background: #dc3f4f;
   border-radius: 8px;
   display: flex;
   align-items: center;

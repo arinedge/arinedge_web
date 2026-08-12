@@ -10,14 +10,6 @@ import { ToastrService } from 'ngx-toastr';
   imports: [CommonModule, FormsModule],
   template: `
     <section class="ae-page">
-      <div class="ae-section-title">
-        <div>
-          <p class="ae-eyebrow">Profile</p>
-          <h3>Account and preferences</h3>
-          <p class="ae-muted">Manage the active user profile and security context.</p>
-        </div>
-      </div>
-
       @if (auth.user(); as user) {
         <div class="row g-3">
           <div class="col-md-4">

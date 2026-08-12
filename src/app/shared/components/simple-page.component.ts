@@ -21,12 +21,6 @@ interface SimplePageData {
   imports: [CommonModule],
   template: `
     <section class="ae-page" [class.ae-entity-graph-page]="isEntityGraph">
-      <div class="ae-section-title">
-        <p class="ae-eyebrow">{{ data.eyebrow || 'ArinEdge' }}</p>
-        <h3>{{ title }}</h3>
-        <p class="ae-muted" *ngIf="description">{{ description }}</p>
-      </div>
-
       <div class="row g-3 mb-3" *ngIf="data.kpis?.length">
         <div class="col-12 col-md-6 col-xl-3" *ngFor="let kpi of data.kpis">
           <div class="ae-card ae-kpi">

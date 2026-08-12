@@ -8,14 +8,6 @@ import * as echarts from 'echarts';
   imports: [CommonModule],
   template: `
     <section class="ae-page">
-      <div class="ae-section-title">
-        <div>
-          <p class="ae-eyebrow">Nexus Anomaly Intelligence</p>
-          <h3>Something unusual is happening here</h3>
-          <p class="ae-muted">Signal families, stress context, and market structure anomalies presented as readable intelligence.</p>
-        </div>
-      </div>
-
       <div class="row g-3 mb-3">
         <div class="col-6 col-xl-3" *ngFor="let item of kpis">
           <div class="ae-card ae-kpi">
@@ -120,7 +112,7 @@ export class NexusPageComponent implements AfterViewInit, OnDestroy {
     this.stressChart = echarts.init(this.stress.nativeElement);
     this.mixChart = echarts.init(this.mix.nativeElement);
     this.radarChart.setOption({
-      color: ['#006DFF'],
+      color: ['#074c6d'],
       radar: {
         indicator: [
           { name: 'Volatility', max: 100 },
@@ -138,7 +130,7 @@ export class NexusPageComponent implements AfterViewInit, OnDestroy {
       series: [{ type: 'radar', areaStyle: { opacity: 0.08 }, data: [{ value: [72, 44, 66, 58, 52, 79], name: 'Current' }] }],
     });
     this.stressChart.setOption({
-      color: ['#006DFF', '#F59E0B'],
+      color: ['#074c6d', '#e5681e'],
       grid: { left: 36, right: 16, top: 24, bottom: 28 },
       xAxis: { type: 'category', boundaryGap: false, data: ['09:15', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00'], axisLabel: { color: '#64748B' } },
       yAxis: { type: 'value', min: 0, max: 100, splitLine: { lineStyle: { color: '#EEF2F7' } }, axisLabel: { color: '#64748B' } },
@@ -148,7 +140,7 @@ export class NexusPageComponent implements AfterViewInit, OnDestroy {
       ],
     });
     this.mixChart.setOption({
-      color: ['#006DFF', '#009DFF', '#0F9F6E', '#F59E0B', '#DC2626'],
+      color: ['#074c6d', '#074c6d', '#16a36a', '#e5681e', '#dc3f4f'],
       series: [{ type: 'pie', radius: ['45%', '70%'], center: ['50%', '45%'], label: { formatter: '{b}' }, data: [
         { value: 26, name: 'Options' },
         { value: 18, name: 'News' },

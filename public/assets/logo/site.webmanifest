@@ -1,0 +1,19 @@
+{
+  "name": "ArinEdge",
+  "short_name": "ArinEdge",
+  "icons": [
+    {
+      "src": "/assets/logo/arinedge-mark-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/logo/arinedge-mark-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#074c6d",
+  "background_color": "#f8fafc",
+  "display": "standalone"
+}

@@ -68,7 +68,7 @@
 
 .entity-card:active,
 .entity-card.active {
-  background: #EAF2FF;
+  background: #eaf6fa;
 }
 
 .entity-name {
@@ -94,12 +94,12 @@
   letter-spacing: 0.3px;
 }
 
-.type-badge.type-public-company { background: #EAF2FF; color: var(--ae-blue); }
-.type-badge.type-person { background: #DCFCE7; color: #166534; }
-.type-badge.type-private-company { background: #F3E8FF; color: #7E22CE; }
-.type-badge.type-country { background: #FFF7ED; color: #C2410C; }
-.type-badge.type-government { background: #FEF3C7; color: #92400E; }
-.type-badge.type-financial-institution { background: #E0F2FE; color: #0369A1; }
+.type-badge.type-public-company { background: #eaf6fa; color: var(--ae-blue); }
+.type-badge.type-person { background: #e8f7f0; color: #16a36a; }
+.type-badge.type-private-company { background: #eaf6fa; color: #074c6d; }
+.type-badge.type-country { background: #eaf6fa; color: #074c6d; }
+.type-badge.type-government { background: #eaf6fa; color: #074c6d; }
+.type-badge.type-financial-institution { background: #eaf6fa; color: #074c6d; }
 .type-badge:not([class*='type-']) { background: #EEF2F7; color: #64748B; }
 
 .ticker {
@@ -115,4 +115,3 @@
   color: var(--ae-muted);
   font-size: 13px;
 }
-

@@ -4,14 +4,13 @@
   border-radius: 999px;
   padding: 4px 10px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.3;
 }
 
-.ae-badge.alert { background: #FFF7ED; color: #C2410C; }
-.ae-badge.warning { background: #FEF3C7; color: #92400E; }
-.ae-badge.info { background: #EAF2FF; color: var(--ae-blue); }
-.ae-badge.success { background: #DCFCE7; color: #166534; }
-.ae-badge.danger { background: #FEE2E2; color: #991B1B; }
+.ae-badge.alert { background: #fff1df; color: #e5681e; }
+.ae-badge.warning { background: #fff1df; color: #e5681e; }
+.ae-badge.info { background: #eaf6fa; color: var(--ae-blue); }
+.ae-badge.success { background: #e8f7f0; color: #16a36a; }
+.ae-badge.danger { background: #fdecef; color: #dc3f4f; }
 .ae-badge.neutral { background: #EEF2F7; color: #334155; }
-

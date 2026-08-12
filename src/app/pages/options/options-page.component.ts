@@ -1862,17 +1862,17 @@ export class OptionsPageComponent implements OnInit, OnDestroy {
 
   getRailToneColor(tone: RailTone): string {
     if (tone === 'primary') return 'var(--ae-blue)';
-    if (tone === 'success') return '#15803d';
-    if (tone === 'danger') return '#b91c1c';
-    if (tone === 'warning') return '#b45309';
+    if (tone === 'success') return '#16a36a';
+    if (tone === 'danger') return '#dc3f4f';
+    if (tone === 'warning') return '#e5681e';
     return 'var(--ae-muted)';
   }
 
   getRailToneSoftColor(tone: RailTone): string {
-    if (tone === 'primary') return 'rgba(0, 109, 255, 0.12)';
-    if (tone === 'success') return 'rgba(22, 163, 74, 0.12)';
-    if (tone === 'danger') return 'rgba(220, 38, 38, 0.10)';
-    if (tone === 'warning') return 'rgba(245, 158, 11, 0.12)';
+    if (tone === 'primary') return 'rgba(7, 76, 109, 0.12)';
+    if (tone === 'success') return 'rgba(22, 163, 106, 0.12)';
+    if (tone === 'danger') return 'rgba(220, 63, 79, 0.10)';
+    if (tone === 'warning') return 'rgba(229, 104, 30, 0.12)';
     return '#f8fafc';
   }
 
@@ -2094,7 +2094,7 @@ export class OptionsPageComponent implements OnInit, OnDestroy {
           type: 'bar',
           stack: 'oi',
           barMaxWidth: 20,
-          itemStyle: { color: 'rgba(0, 109, 255, 0.8)', borderRadius: [4, 4, 0, 0] },
+          itemStyle: { color: 'rgba(7, 76, 109, 0.8)', borderRadius: [4, 4, 0, 0] },
           data: callData,
         },
         {
@@ -2102,7 +2102,7 @@ export class OptionsPageComponent implements OnInit, OnDestroy {
           type: 'bar',
           stack: 'oi',
           barMaxWidth: 20,
-          itemStyle: { color: 'rgba(220, 38, 38, 0.75)', borderRadius: [4, 4, 0, 0] },
+          itemStyle: { color: 'rgba(220, 63, 79, 0.75)', borderRadius: [4, 4, 0, 0] },
           data: putData,
         },
       ],
@@ -2153,8 +2153,8 @@ export class OptionsPageComponent implements OnInit, OnDestroy {
           smooth: true,
           symbol: 'circle',
           symbolSize: 6,
-          itemStyle: { color: 'rgba(0, 109, 255, 0.85)' },
-          lineStyle: { width: 2.2, color: 'rgba(0, 109, 255, 0.85)' },
+          itemStyle: { color: 'rgba(7, 76, 109, 0.85)' },
+          lineStyle: { width: 2.2, color: 'rgba(7, 76, 109, 0.85)' },
           data: series.map((point) => point.callIv),
         },
         {
@@ -2163,8 +2163,8 @@ export class OptionsPageComponent implements OnInit, OnDestroy {
           smooth: true,
           symbol: 'circle',
           symbolSize: 6,
-          itemStyle: { color: 'rgba(220, 38, 38, 0.8)' },
-          lineStyle: { width: 2.2, color: 'rgba(220, 38, 38, 0.8)' },
+          itemStyle: { color: 'rgba(220, 63, 79, 0.8)' },
+          lineStyle: { width: 2.2, color: 'rgba(220, 63, 79, 0.8)' },
           data: series.map((point) => point.putIv),
         },
       ],
@@ -2200,7 +2200,7 @@ export class OptionsPageComponent implements OnInit, OnDestroy {
           barMaxWidth: 22,
           data: series.map((item) => ({
             value: item.value,
-            itemStyle: { color: item.value >= 0 ? 'rgba(0, 109, 255, 0.8)' : 'rgba(220, 38, 38, 0.75)' },
+            itemStyle: { color: item.value >= 0 ? 'rgba(7, 76, 109, 0.8)' : 'rgba(220, 63, 79, 0.75)' },
           })),
         },
       ],
@@ -2251,8 +2251,8 @@ export class OptionsPageComponent implements OnInit, OnDestroy {
           type: 'line',
           smooth: true,
           symbol: 'none',
-          areaStyle: { color: 'rgba(0, 109, 255, 0.06)' },
-          lineStyle: { width: 2.5, color: 'rgba(0, 109, 255, 0.9)' },
+          areaStyle: { color: 'rgba(7, 76, 109, 0.06)' },
+          lineStyle: { width: 2.5, color: 'rgba(7, 76, 109, 0.9)' },
           data: payoff.points.map((point) => [point.price, point.pnl]),
           markLine: {
             symbol: 'none',
@@ -2266,7 +2266,7 @@ export class OptionsPageComponent implements OnInit, OnDestroy {
           markPoint: selected != null ? {
             symbol: 'circle',
             symbolSize: 10,
-            itemStyle: { color: '#DC2626' },
+            itemStyle: { color: '#dc3f4f' },
             data: [{ coord: [selected, 0], name: 'Selected strike' }],
           } : undefined,
         },

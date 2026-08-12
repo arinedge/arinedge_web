@@ -9,16 +9,25 @@
 }
 
 .ae-table thead th {
-  color: #64748B;
+  color: rgba(255, 255, 255, 0.86);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  border-bottom-color: var(--ae-border);
+  letter-spacing: 0;
+  font-weight: 500;
+  background: var(--ae-blue-deep);
+  border-bottom-color: var(--ae-blue);
 }
 
 .ae-table td {
-  color: #334155;
-  border-color: #EEF2F7;
+  color: var(--ae-text);
+  border-color: #e6ebf2;
+}
+
+.ae-table tbody tr:nth-child(even) td {
+  background: rgba(7, 76, 109, 0.025);
+}
+
+.ae-table tbody tr:hover td {
+  background: rgba(7, 76, 109, 0.07);
 }
 
 .ae-table.ae-table-fixed thead th,

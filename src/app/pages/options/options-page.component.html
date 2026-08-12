@@ -1,12 +1,6 @@
 <div class="ae-options-page">
   <section class="ae-options-toolbar">
     <div class="ae-options-toolbar-top ae-options-toolbar-top-compact">
-      <div class="ae-options-toolbar-brand">
-        <div class="ae-section-title mb-0">
-          <p class="ae-eyebrow">Options</p>
-          <h3>Options Intelligence</h3>
-        </div>
-      </div>
       <div class="ae-options-actions">
         <select class="form-select ae-options-select" [ngModel]="selectedSymbol()?.id ?? ''" (ngModelChange)="handleSymbolChange($event)">
           @for (symbol of symbols(); track symbol.id) {
@@ -316,7 +310,7 @@
                 </div>
                 <div class="d-grid gap-2">
                   @for (row of rail.ladderRows; track row.label) {
-                    <div class="d-grid align-items-center gap-2 rounded-3 px-2 py-2" [style.gridTemplateColumns]="'minmax(68px,auto) minmax(0,1fr) auto'" [style.background]="row.highlight ? '#f4f8ff' : '#f8fafc'" [style.border]="row.highlight ? '1px solid #dbe7f7' : '1px solid transparent'">
+                    <div class="d-grid align-items-center gap-2 rounded-3 px-2 py-2" [style.gridTemplateColumns]="'minmax(68px,auto) minmax(0,1fr) auto'" [style.background]="row.highlight ? '#eaf6fa' : '#f8fafc'" [style.border]="row.highlight ? '1px solid #eaf6fa' : '1px solid transparent'">
                       <strong class="small">{{ row.value }}</strong>
                       <div class="d-flex align-items-center gap-2 min-w-0">
                         <span style="width:9px;height:9px;border-radius:999px;flex:0 0 auto;" [style.backgroundColor]="getRailToneColor(row.tone)"></span>

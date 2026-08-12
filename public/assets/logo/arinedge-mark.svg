@@ -1,30 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <defs>
-    <linearGradient id="blueGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#009DFF"/>
-      <stop offset="100%" stop-color="#006DFF"/>
-    </linearGradient>
-    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="18" stdDeviation="14" flood-color="#000814" flood-opacity="0.25"/>
-    </filter>
-  </defs>
-  <g fill="none" stroke="#EAF1FF" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="0.96">
-    <path d="M512 128 L256 270 L256 470"/>
-    <path d="M512 128 L768 270 L768 470"/>
-    <path d="M512 635 L512 798"/>
-    <path d="M512 798 L404 706"/>
-    <path d="M512 798 L620 706"/>
-  </g>
-  <g filter="url(#softShadow)">
-    <path d="M512 258 L700 438 L700 590 L512 410 L324 590 L324 438 Z" fill="url(#blueGrad)"/>
-    <path d="M512 505 L790 760 L790 902 L512 650 L234 902 L234 760 Z" fill="#F7FAFF"/>
-  </g>
-  <g>
-    <circle cx="512" cy="128" r="58" fill="url(#blueGrad)"/>
-    <circle cx="256" cy="270" r="50" fill="#F7FAFF"/>
-    <circle cx="768" cy="270" r="50" fill="#F7FAFF"/>
-    <circle cx="256" cy="470" r="50" fill="#F7FAFF"/>
-    <circle cx="768" cy="470" r="50" fill="#F7FAFF"/>
-    <circle cx="512" cy="798" r="52" fill="#F7FAFF"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">ArinEdge mark</title>
+  <desc id="desc">A geometric lowercase i formed from petroleum blue and orange rising pillars.</desc>
+  <circle cx="286" cy="76" r="49" fill="#074c6d"/>
+  <path fill="#074c6d" d="m82 244 176-110-23 56L82 305z"/>
+  <path fill="#e5681e" d="m82 316 132-126v248H82z"/>
+  <path fill="#074c6d" d="m232 202 124-94v330H232z"/>
 </svg>
